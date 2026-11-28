@@ -1,6 +1,7 @@
 import {
   AuthBearer,
   CoreClient,
+  type CoreClientProps,
   ResourceClientOptions,
 } from "make-api-request-js";
 
@@ -13,6 +14,36 @@ export interface ClientOptions extends ResourceClientOptions {
   timeout?: number;
   lazyLoad?: boolean;
   token?: string;
+  requestSource?: string;
+}
+
+const sourceHeader = "X-MagicHour-Source";
+
+class MagicHourCoreClient extends CoreClient {
+  constructor(
+    props: CoreClientProps,
+    private readonly source: string,
+  ) {
+    super(props);
+  }
+
+  override makeRequest<R>(cfg: Parameters<CoreClient["makeRequest"]>[0]) {
+    const headerNames = [
+      ...Object.keys(cfg.headers ?? {}),
+      ...Object.keys(cfg.opts?.additionalHeaders ?? {}),
+    ];
+    if (
+      !headerNames.some(
+        (name) => name.toLowerCase() === sourceHeader.toLowerCase(),
+      )
+    ) {
+      cfg = {
+        ...cfg,
+        headers: { ...cfg.headers, [sourceHeader]: this.source },
+      };
+    }
+    return super.makeRequest<R>(cfg);
+  }
 }
 
 export class Client {
@@ -22,11 +53,14 @@ export class Client {
   protected _opts: ResourceClientOptions;
 
   constructor(opts?: ClientOptions) {
-    this._client = new CoreClient({
-      baseUrl: opts?.baseUrl ?? opts?.environment ?? Environment.Environment,
-      timeout: opts?.timeout,
-      auths: { bearerAuth: new AuthBearer(opts?.token) },
-    });
+    this._client = new MagicHourCoreClient(
+      {
+        baseUrl: opts?.baseUrl ?? opts?.environment ?? Environment.Environment,
+        timeout: opts?.timeout,
+        auths: { bearerAuth: new AuthBearer(opts?.token) },
+      },
+      opts?.requestSource ?? "sdk-node",
+    );
     this._opts = opts ?? {};
 
     if (this._opts.lazyLoad === false) {
