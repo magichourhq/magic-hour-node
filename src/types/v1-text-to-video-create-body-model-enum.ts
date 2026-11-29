@@ -18,6 +18,8 @@
  * * `wan-2.2`: Best for physical motion, action, and camera movement.
  * * `wan-3.0`: High-quality video with native audio, long clips, and end-frame control.
  *
+ * The legacy value `sora-2` runs `minimax-h3` and uses that model's limits and credit rates.
+ *
  * If you specify the deprecated model value that includes the `-audio` suffix, this will be the same as included `audio` as `true`.
  */
 export type V1TextToVideoCreateBodyModelEnum =
