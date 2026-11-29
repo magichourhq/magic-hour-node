@@ -1,5 +1,6 @@
 /**
- * Controls the output video resolution. Defaults to `720p` on paid tiers and `480p` on free tiers.
+ * Controls the output video resolution. With no resolution or legacy quality override, Free requests use `480p` when `model` is omitted or set to `default`. Other requests default to `720p`.
+ * When you choose a specific model on Free, pass `480p` explicitly for a model that supports it.
  *
  * * **`gemini-omni-1.2`**: Supports 360p, 720p, 1080p, 4k.
  * * **`kling-2.6`**: Supports 720p, 1080p.
