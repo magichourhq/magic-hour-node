@@ -932,8 +932,8 @@ describe("VideoProjectsClient.checkResult", () => {
       expect(error.message).toContain("not canceled");
       expect(error.message).toContain("checkResult");
       expect(error.message).not.toMatch(/generate again|retry generation/i);
-      // 1 initial get + 3 polls; the 4th sleep lands exactly on the deadline, so no get follows.
-      expect(gets).toBe(4);
+      // 1 initial get + 4 polls; the 4th sleep lands exactly on the deadline.
+      expect(gets).toBe(5);
       expect(sleep).toHaveBeenCalledTimes(4);
       expect(now).toBe(1000 + 2000);
       expect(downloadFiles).not.toHaveBeenCalled();
@@ -951,7 +951,7 @@ describe("VideoProjectsClient.checkResult", () => {
 
       expect(sleep).toHaveBeenCalledTimes(1);
       expect(sleep.mock.calls[0][0]).toBeLessThanOrEqual(300);
-      expect(gets).toBe(1);
+      expect(gets).toBe(2);
     });
 
     test("should not poll again when the deadline passed during the previous request", async () => {

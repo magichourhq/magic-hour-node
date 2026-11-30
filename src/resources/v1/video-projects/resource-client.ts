@@ -100,13 +100,6 @@ export class VideoProjectsClient extends CoreResourceClient {
       getLogger().info(
         `Video project ${request.id} status: ${apiResponse.status}, waiting for ${pollInterval} seconds and checking again`,
       );
-      if (
-        deadline !== undefined &&
-        maxWaitSeconds !== undefined &&
-        performance.now() >= deadline
-      ) {
-        throw this.pollingTimeout(request.id, apiResponse, maxWaitSeconds);
-      }
       apiResponse = await this.get({ id: request.id }, requestOpts);
     }
 
