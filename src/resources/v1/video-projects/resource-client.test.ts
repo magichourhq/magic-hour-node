@@ -44,6 +44,7 @@ describe("VideoProjectsClient.checkResult", () => {
 
     // Clean up environment variables
     delete process.env["MAGIC_HOUR_POLL_INTERVAL"];
+    delete process.env["MAGIC_HOUR_MAX_WAIT_SECONDS"];
   });
 
   describe("Basic functionality", () => {
@@ -847,6 +848,147 @@ describe("VideoProjectsClient.checkResult", () => {
       await expect(
         client.v1.videoProjects.checkResult({ id: "video-123" }),
       ).rejects.toThrow();
+    });
+  });
+
+  describe("Polling deadline", () => {
+    const body = (status: string, extra: Record<string, unknown> = {}) => ({
+      id: "video-123",
+      status,
+      created_at: "2024-01-01T00:00:00Z",
+      credits_charged: 15,
+      download: null,
+      downloads: [],
+      enabled: true,
+      end_seconds: 10.5,
+      error: null,
+      fps: 30,
+      height: 720,
+      name: "Test Video Project",
+      start_seconds: 0.0,
+      total_frame_cost: 15,
+      type: "VIDEO_TO_VIDEO",
+      width: 1280,
+      ...extra,
+    });
+
+    let now: number;
+    let gets: number;
+    let nowSpy: jest.SpyInstance;
+
+    // Controlled clock: only the mocked sleep advances it.
+    beforeEach(() => {
+      now = 1000;
+      gets = 0;
+      nowSpy = jest.spyOn(Date, "now").mockImplementation(() => now);
+      sleep.mockImplementation(async (ms: number) => {
+        now += ms;
+      });
+    });
+
+    afterEach(() => {
+      nowSpy.mockRestore();
+      sleep.mockReset();
+      sleep.mockResolvedValue(undefined);
+    });
+
+    const serve = (responder: (call: number) => Record<string, unknown>) => {
+      server.use(
+        http.get("https://api.magichour.ai/v1/video-projects/video-123", () =>
+          HttpResponse.json(responder(++gets)),
+        ),
+      );
+    };
+
+    test("should return the latest response and stop polling after the deadline", async () => {
+      serve(() => body("rendering"));
+
+      const result = await client.v1.videoProjects.checkResult(
+        { id: "video-123" },
+        { maxWaitSeconds: 1.2 },
+      );
+
+      expect(result.id).toBe("video-123");
+      expect(result.status).toBe("rendering");
+      expect(result.downloadedPaths).toBeUndefined();
+      // The last sleep is capped to the remaining budget
+      expect(sleep.mock.calls.map((call: number[]) => call[0])).toEqual([
+        500, 500, 200,
+      ]);
+      expect(gets).toBe(4);
+      expect(downloadFiles).not.toHaveBeenCalled();
+    });
+
+    test("should resume the same project with checkResult after the deadline", async () => {
+      let done = false;
+      serve(() =>
+        done
+          ? body("complete", {
+              downloads: [
+                {
+                  url: "https://example.com/v.mp4",
+                  expires_at: "2024-01-01T01:00:00Z",
+                },
+              ],
+            })
+          : body("rendering"),
+      );
+      downloadFiles.mockResolvedValue(["/tmp/v.mp4"]);
+
+      const first = await client.v1.videoProjects.checkResult(
+        { id: "video-123" },
+        { maxWaitSeconds: 1 },
+      );
+      expect(first.status).toBe("rendering");
+
+      done = true;
+      const result = await client.v1.videoProjects.checkResult(
+        { id: first.id },
+        { maxWaitSeconds: 60 },
+      );
+      expect(result.status).toBe("complete");
+      expect(result.downloadedPaths).toEqual(["/tmp/v.mp4"]);
+    });
+
+    test.each([0, -1, NaN])(
+      "should ignore maxWaitSeconds %p and poll until completion",
+      async (value) => {
+        serve((call) => (call < 4 ? body("rendering") : body("complete")));
+
+        const result = await client.v1.videoProjects.checkResult(
+          { id: "video-123" },
+          { maxWaitSeconds: value, downloadOutputs: false },
+        );
+
+        expect(result.status).toBe("complete");
+        expect(gets).toBe(4);
+      },
+    );
+
+    test("should use MAGIC_HOUR_MAX_WAIT_SECONDS when the option is omitted", async () => {
+      process.env["MAGIC_HOUR_MAX_WAIT_SECONDS"] = "1";
+      serve(() => body("rendering"));
+
+      const result = await client.v1.videoProjects.checkResult({
+        id: "video-123",
+      });
+
+      expect(result.status).toBe("rendering");
+      expect(gets).toBe(3);
+    });
+
+    test("should receive maxWaitSeconds from a video generate helper", async () => {
+      jest
+        .spyOn(client.v1.textToVideo, "create")
+        .mockResolvedValue({ id: "video-123" } as any);
+      serve(() => body("rendering"));
+
+      const result = await client.v1.textToVideo.generate({} as any, {
+        maxWaitSeconds: 1,
+      });
+
+      expect(result.status).toBe("rendering");
+      expect(gets).toBe(3);
     });
   });
 });

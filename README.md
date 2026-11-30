@@ -65,6 +65,7 @@ The `generate()` function provides a complete end-to-end solution:
 - `waitForCompletion` (boolean, default true): Whether to wait for the project to complete
 - `downloadOutputs` (boolean, default true): Whether to download the generated files
 - `downloadDirectory` (string, optional): Directory to save downloaded files (defaults to current directory)
+- `maxWaitSeconds` (number, optional, video only for now): Maximum seconds to keep polling for completion. See [Bounding video polling](#bounding-video-polling-with-maxwaitseconds)
 
 ```ts
 const response = await client.v1.faceSwapPhoto.generate(
@@ -87,6 +88,28 @@ const response = await client.v1.faceSwapPhoto.generate(
 console.log(`Project ID: ${response.id}`);
 console.log(`Status: ${response.status}`);
 console.log(`Downloaded files: ${response.downloadedPaths}`);
+```
+
+### Bounding video polling with `maxWaitSeconds`
+
+By default, polling continues until the project is `complete`, `error` or `canceled`. Pass `maxWaitSeconds` to `videoProjects.checkResult()` or any video `generate()`, or set the `MAGIC_HOUR_MAX_WAIT_SECONDS` environment variable, to stop polling after that many seconds. The SDK then returns the latest response as is (for example `status: "rendering"`), without downloads. The project is not canceled and keeps running, so do not generate again: resume with `checkResult`. This bounds the polling loop only; per-request HTTP timeouts are separate. Values that are not greater than 0 are ignored.
+
+```ts
+const response = await client.v1.textToVideo.generate(
+  {
+    endSeconds: 5.0,
+    name: "Text To Video video",
+    orientation: "landscape",
+    resolution: "480p",
+    style: { prompt: "a dog running" },
+  },
+  { maxWaitSeconds: 300 },
+);
+
+if (response.status === "queued" || response.status === "rendering") {
+  // Still running. Resume the same project instead of generating again.
+  const result = await client.v1.videoProjects.checkResult({ id: response.id });
+}
 ```
 
 ### Recovering a local download failure
