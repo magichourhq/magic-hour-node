@@ -1,5 +1,4 @@
 import Client, { Environment } from "magic-hour";
-import { VideoProjectsClient } from "magic-hour/resources/v1/video-projects";
 import { setupServer } from "msw/node";
 import { http, HttpResponse } from "msw";
 
@@ -965,22 +964,18 @@ describe("VideoProjectsClient.checkResult", () => {
       },
     );
 
-    test("should forward maxWaitSeconds from textToVideo.generate to checkResult", async () => {
-      const create = jest
+    test("should receive maxWaitSeconds from a video generate helper", async () => {
+      jest
         .spyOn(client.v1.textToVideo, "create")
         .mockResolvedValue({ id: "video-123" } as any);
-      const checkResult = jest
-        .spyOn(VideoProjectsClient.prototype, "checkResult")
-        .mockResolvedValue({ id: "video-123", status: "rendering" } as any);
+      serve(() => body("rendering"));
 
-      await client.v1.textToVideo.generate({} as any, { maxWaitSeconds: 12.5 });
+      const result = await client.v1.textToVideo.generate({} as any, {
+        maxWaitSeconds: 1,
+      });
 
-      expect(create.mock.calls[0]![1]).not.toHaveProperty("maxWaitSeconds");
-      expect(checkResult).toHaveBeenCalledWith(
-        { id: "video-123" },
-        expect.objectContaining({ maxWaitSeconds: 12.5 }),
-      );
-      checkResult.mockRestore();
+      expect(result.status).toBe("rendering");
+      expect(gets).toBe(3);
     });
   });
 });

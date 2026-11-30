@@ -8,8 +8,8 @@ import {
 
 import { types } from "magic-hour";
 import {
+  GenerateOptions,
   GenerateRequestType,
-  VideoGenerateOptions,
 } from "magic-hour/helpers/generate-type";
 import { getLogger } from "magic-hour/logger";
 import * as requests from "magic-hour/resources/v1/text-to-video/request-types";
@@ -52,12 +52,11 @@ export class TextToVideoClient extends CoreResourceClient {
    * );
    * ```
    */
-  async generate(request: GenerateRequest, opts: VideoGenerateOptions = {}) {
+  async generate(request: GenerateRequest, opts: GenerateOptions = {}) {
     const {
       waitForCompletion = true,
       downloadOutputs = true,
       downloadDirectory = undefined,
-      maxWaitSeconds,
       ...createOpts
     } = opts;
 
@@ -77,7 +76,6 @@ export class TextToVideoClient extends CoreResourceClient {
         waitForCompletion,
         downloadOutputs,
         downloadDirectory,
-        maxWaitSeconds,
         ...createOpts,
       },
     );

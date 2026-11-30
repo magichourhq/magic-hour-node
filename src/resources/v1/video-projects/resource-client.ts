@@ -9,7 +9,7 @@ import {
 import { types } from "magic-hour";
 import { downloadFiles } from "magic-hour/helpers/download";
 import { DownloadError } from "magic-hour/helpers/download-error";
-import { VideoGenerateOptions } from "magic-hour/helpers/generate-type";
+import { GenerateOptions } from "magic-hour/helpers/generate-type";
 import { sleep } from "magic-hour/helpers/sleep";
 import { getLogger } from "magic-hour/logger";
 import * as requests from "magic-hour/resources/v1/video-projects/request-types";
@@ -48,7 +48,7 @@ export class VideoProjectsClient extends CoreResourceClient {
    */
   async checkResult(
     request: requests.GetRequest,
-    opts?: VideoGenerateOptions,
+    opts?: GenerateOptions,
   ): Promise<V1VideoProjectsGetResponseWithDownloads> {
     const {
       waitForCompletion = true,
