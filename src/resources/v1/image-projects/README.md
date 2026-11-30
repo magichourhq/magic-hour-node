@@ -16,6 +16,7 @@ Poll the details API to check on the status of the rendering. Optionally can als
 | `waitForCompletion` |    ✗     | Whether to wait for the project to complete.                                                         | `True`           |
 | `downloadOutputs`   |    ✗     | Whether to download the generated files                                                              | `True`           |
 | `downloadDirectory` |    ✗     | Directory to save downloaded files (defaults to current directory)                                   | `"./outputs"`    |
+| `maxWaitSeconds`    |    ✗     | Maximum seconds to keep polling. When it elapses, the latest response is returned                    | `600`            |
 
 #### Synchronous Client
 
