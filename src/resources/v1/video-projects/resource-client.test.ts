@@ -952,6 +952,23 @@ describe("VideoProjectsClient.checkResult", () => {
       expect(gets).toBe(1);
     });
 
+    test("treats a sleep that wakes up to 1ms early as reaching the deadline (no extra get)", async () => {
+      serve(() => body("queued"));
+      sleep.mockImplementation(async (ms: number) => {
+        now += ms - 0.5; // timer woke slightly early
+      });
+
+      await expect(
+        client.v1.videoProjects.checkResult(
+          { id: "video-123" },
+          { maxWaitSeconds: 0.3 },
+        ),
+      ).rejects.toBeInstanceOf(VideoProjectPollingTimeoutError);
+
+      expect(sleep).toHaveBeenCalledTimes(1);
+      expect(gets).toBe(1);
+    });
+
     test("does not issue a get when the deadline passed while the previous request was in flight", async () => {
       server.use(
         http.get(URL, () => {

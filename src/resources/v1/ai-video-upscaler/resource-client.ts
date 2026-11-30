@@ -10,6 +10,7 @@ import {
   VideoGenerateOptions,
   GenerateRequestType,
 } from "magic-hour/helpers/generate-type";
+import { validateMaxWaitSeconds } from "magic-hour/helpers/polling";
 import { getLogger } from "magic-hour/logger";
 import * as requests from "magic-hour/resources/v1/ai-video-upscaler/request-types";
 import { FilesClient } from "magic-hour/resources/v1/files";
@@ -50,6 +51,8 @@ export class AiVideoUpscalerClient extends CoreResourceClient {
    * ```
    */
   async generate(request: GenerateRequest, opts: VideoGenerateOptions = {}) {
+    validateMaxWaitSeconds(opts.maxWaitSeconds);
+
     const {
       waitForCompletion = true,
       downloadOutputs = true,

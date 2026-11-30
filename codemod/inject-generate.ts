@@ -192,6 +192,11 @@ function isVideoClient(filePath: string): boolean {
     "lip-sync",
     "text-to-video",
     "video-to-video",
+    "ai-video-editor",
+    "ai-video-upscaler",
+    "ai-video-translator",
+    "audio-to-video",
+    "character-replace",
   ];
 
   // Check if any video client name is in the file path
@@ -286,6 +291,14 @@ async function main() {
         namedImports: ["getLogger"],
       },
       projectsClientImport,
+      ...(isVideo
+        ? [
+            {
+              moduleSpecifier: "magic-hour/helpers/polling",
+              namedImports: ["validateMaxWaitSeconds"],
+            },
+          ]
+        : []),
       {
         moduleSpecifier: "magic-hour/helpers/generate-type",
         namedImports: [
@@ -484,7 +497,7 @@ async function main() {
       classDecl,
     );
 
-    const methodBody = `
+    const methodBody = `${isVideo ? "validateMaxWaitSeconds(opts.maxWaitSeconds);\n\n" : ""}
 const {
   waitForCompletion = true,
   downloadOutputs = true,

@@ -43,9 +43,10 @@ When set, `checkResult` stops polling once the budget is spent and throws `Video
 
 - The project keeps running on the server. It is not canceled and has not failed.
 - Nothing is generated again and no credits are charged again.
-- Per-request HTTP timeouts are separate and unchanged.
+- Per-request HTTP timeouts are separate and unchanged. The deadline bounds the polling loop, not each request: a status request already in flight can finish after the deadline, subject to its own HTTP timeout and retries, so the actual wait can exceed `maxWaitSeconds` by up to one status request.
+- The budget starts when polling begins, at the start of `checkResult`.
 - The error exposes `projectId`, `status` (last known), `maxWaitSeconds` and `lastResponse`.
-- Invalid values (not a number, `NaN`, `Infinity`, `0` or negative) throw before any request is made.
+- Invalid values (not a number, `NaN`, `Infinity`, `0` or negative) throw before any status request is made (and, for `generate()`, before any upload or project creation).
 
 ```typescript
 import { Client, VideoProjectPollingTimeoutError } from "magic-hour";
@@ -69,7 +70,7 @@ try {
 }
 ```
 
-The same option is accepted by the `generate()` methods of video resources, where it applies to the polling step after the project is created.
+The same option is accepted by the `generate()` methods of video resources, where it applies to the polling step after the project is created. Time spent uploading files and creating the project is not counted, and an invalid value throws before any upload or project creation.
 
 <!-- CUSTOM DOCS END -->
 

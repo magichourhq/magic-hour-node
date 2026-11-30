@@ -11,6 +11,7 @@ import {
   VideoGenerateOptions,
   GenerateRequestType,
 } from "magic-hour/helpers/generate-type";
+import { validateMaxWaitSeconds } from "magic-hour/helpers/polling";
 import { getLogger } from "magic-hour/logger";
 import { FilesClient } from "magic-hour/resources/v1/files";
 import * as requests from "magic-hour/resources/v1/lip-sync/request-types";
@@ -78,6 +79,8 @@ export class LipSyncClient extends CoreResourceClient {
    * ```
    */
   async generate(request: GenerateRequest, opts: VideoGenerateOptions = {}) {
+    validateMaxWaitSeconds(opts.maxWaitSeconds);
+
     const {
       waitForCompletion = true,
       downloadOutputs = true,

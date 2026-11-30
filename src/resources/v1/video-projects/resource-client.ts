@@ -11,6 +11,7 @@ import { types } from "magic-hour";
 import { downloadFiles } from "magic-hour/helpers/download";
 import { DownloadError } from "magic-hour/helpers/download-error";
 import { VideoGenerateOptions } from "magic-hour/helpers/generate-type";
+import { validateMaxWaitSeconds } from "magic-hour/helpers/polling";
 import { VideoProjectPollingTimeoutError } from "magic-hour/helpers/polling-timeout-error";
 import { sleep } from "magic-hour/helpers/sleep";
 import { getLogger } from "magic-hour/logger";
@@ -32,6 +33,9 @@ export interface V1VideoProjectsGetResponseWithDownloads
    */
   downloadErrors?: DownloadError["downloadErrors"];
 }
+
+/** Timers can wake slightly early, so a deadline within 1ms counts as reached. */
+const DEADLINE_TOLERANCE_MS = 1;
 
 export class VideoProjectsClient extends CoreResourceClient {
   constructor(coreClient: CoreClient, opts: ResourceClientOptions) {
@@ -62,19 +66,8 @@ export class VideoProjectsClient extends CoreResourceClient {
       ...requestOpts
     } = opts || {};
 
-    // Validate eagerly, before any HTTP call.
-    if (maxWaitSeconds !== undefined) {
-      if (typeof maxWaitSeconds !== "number") {
-        throw new TypeError(
-          `maxWaitSeconds must be a number, received ${typeof maxWaitSeconds}`,
-        );
-      }
-      if (!Number.isFinite(maxWaitSeconds) || maxWaitSeconds <= 0) {
-        throw new RangeError(
-          `maxWaitSeconds must be a finite number greater than 0, received ${maxWaitSeconds}`,
-        );
-      }
-    }
+    // Validate before starting the clock or making any HTTP call.
+    validateMaxWaitSeconds(maxWaitSeconds);
     const deadline =
       maxWaitSeconds === undefined
         ? undefined
@@ -100,7 +93,7 @@ export class VideoProjectsClient extends CoreResourceClient {
       let sleepMs = pollInterval * 1000; // Convert seconds to milliseconds
       if (deadline !== undefined && maxWaitSeconds !== undefined) {
         const remaining = deadline - performance.now();
-        if (remaining <= 0) {
+        if (remaining <= DEADLINE_TOLERANCE_MS) {
           throw this.pollingTimeout(request.id, apiResponse, maxWaitSeconds);
         }
         sleepMs = Math.min(sleepMs, remaining);
@@ -112,7 +105,7 @@ export class VideoProjectsClient extends CoreResourceClient {
       if (
         deadline !== undefined &&
         maxWaitSeconds !== undefined &&
-        performance.now() >= deadline
+        deadline - performance.now() <= DEADLINE_TOLERANCE_MS
       ) {
         throw this.pollingTimeout(request.id, apiResponse, maxWaitSeconds);
       }

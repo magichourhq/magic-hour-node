@@ -65,7 +65,7 @@ The `generate()` function provides a complete end-to-end solution:
 - `waitForCompletion` (boolean, default true): Whether to wait for the project to complete
 - `downloadOutputs` (boolean, default true): Whether to download the generated files
 - `downloadDirectory` (string, optional): Directory to save downloaded files (defaults to current directory)
-- `maxWaitSeconds` (number, optional, video resources only): Maximum seconds to keep polling for completion. Omit it to keep the default unbounded polling
+- `maxWaitSeconds` (number, optional, video resources only): Maximum seconds to keep polling for completion, counted from when polling begins (upload and project creation time is not included). Omit it to keep the default unbounded polling
 
 ```ts
 const response = await client.v1.faceSwapPhoto.generate(
@@ -92,7 +92,11 @@ console.log(`Downloaded files: ${response.downloadedPaths}`);
 
 ### Bounding video polling with `maxWaitSeconds`
 
-Video `generate()` methods accept an opt-in `maxWaitSeconds`. It bounds client-side polling only. When it elapses, the SDK throws `VideoProjectPollingTimeoutError`. This does not cancel the server job, does not mean the generation failed, and never starts a new generation. Per-request HTTP timeouts are separate. Omit it to keep the current behavior of polling until the project finishes. It must be a finite number greater than 0.
+Video `generate()` methods accept an opt-in `maxWaitSeconds`. It bounds client-side polling only. When it elapses, the SDK throws `VideoProjectPollingTimeoutError`. This does not cancel the server job, does not mean the generation failed, and never starts a new generation. Per-request HTTP timeouts are separate. Omit it to keep the current behavior of polling until the project finishes.
+
+- It must be a finite number greater than 0. Invalid values throw `TypeError` or `RangeError` before any upload, project creation or status request, so no paid work starts.
+- The budget starts when polling begins (`checkResult`). Time spent uploading files and calling `create()` inside `generate()` is not counted.
+- It bounds the polling loop, not each request. A status request already in flight can finish after the deadline, subject to its own HTTP timeout and retries. The actual wait can therefore exceed `maxWaitSeconds` by up to one status request.
 
 ```ts
 import { Client, VideoProjectPollingTimeoutError } from "magic-hour";
