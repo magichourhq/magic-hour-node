@@ -17,7 +17,7 @@ export type V1FaceSwapCreateBodyAssets = {
   faceMappings?: V1FaceSwapCreateBodyAssetsFaceMappingsItem[] | undefined;
   /**
    * Choose how to swap faces:
-   * - **all-faces** (recommended) — swap all detected faces using one source image (`source_file_path` required)
+   * - **all-faces** (recommended) — swap all detected faces using one replacement image
    * - **individual-faces** — specify exact mappings using `face_mappings`
    */
   faceSwapMode?: ("all-faces" | "individual-faces") | undefined;
