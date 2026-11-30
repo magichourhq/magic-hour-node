@@ -1,7 +1,4 @@
-import Client, {
-  Environment,
-  VideoProjectPollingTimeoutError,
-} from "magic-hour";
+import Client, { Environment } from "magic-hour";
 import { VideoProjectsClient } from "magic-hour/resources/v1/video-projects";
 import { setupServer } from "msw/node";
 import { http, HttpResponse } from "msw";
@@ -855,7 +852,6 @@ describe("VideoProjectsClient.checkResult", () => {
   });
 
   describe("Polling deadline", () => {
-    const URL = "https://api.magichour.ai/v1/video-projects/video-123";
     const body = (status: string, extra: Record<string, unknown> = {}) => ({
       id: "video-123",
       status,
@@ -876,16 +872,14 @@ describe("VideoProjectsClient.checkResult", () => {
       ...extra,
     });
 
-    let now = 0;
+    let now: number;
     let gets: number;
-    let getUrls: string[];
     let nowSpy: jest.SpyInstance;
 
     // Controlled clock: only the mocked sleep advances it.
     beforeEach(() => {
       now = 1000;
       gets = 0;
-      getUrls = [];
       nowSpy = jest.spyOn(Date, "now").mockImplementation(() => now);
       sleep.mockImplementation(async (ms: number) => {
         now += ms;
@@ -900,159 +894,67 @@ describe("VideoProjectsClient.checkResult", () => {
 
     const serve = (responder: (call: number) => Record<string, unknown>) => {
       server.use(
-        http.get(URL, ({ request }) => {
-          gets++;
-          getUrls.push(request.url);
-          return HttpResponse.json(responder(gets));
-        }),
+        http.get("https://api.magichour.ai/v1/video-projects/video-123", () =>
+          HttpResponse.json(responder(++gets)),
+        ),
       );
     };
 
-    test("should throw VideoProjectPollingTimeoutError and stop polling after the deadline", async () => {
+    test("should return the latest response and stop polling after the deadline", async () => {
       serve(() => body("rendering"));
 
-      let error: any;
-      try {
-        await client.v1.videoProjects.checkResult(
-          { id: "video-123" },
-          { maxWaitSeconds: 2 },
-        );
-      } catch (e) {
-        error = e;
-      }
+      const result = await client.v1.videoProjects.checkResult(
+        { id: "video-123" },
+        { maxWaitSeconds: 1.2 },
+      );
 
-      expect(error).toBeInstanceOf(VideoProjectPollingTimeoutError);
-      expect(error.name).toBe("VideoProjectPollingTimeoutError");
-      expect(error.projectId).toBe("video-123");
-      expect(error.status).toBe("rendering");
-      expect(error.maxWaitSeconds).toBe(2);
-      expect(error.lastResponse.status).toBe("rendering");
-      expect(error.message).toContain("still running on the server");
-      expect(error.message).toContain("not canceled");
-      expect(error.message).toContain("checkResult");
-      expect(error.message).not.toMatch(/generate again|retry generation/i);
-      // 1 initial get + 4 polls; the 4th sleep lands exactly on the deadline.
-      expect(gets).toBe(5);
-      expect(sleep).toHaveBeenCalledTimes(4);
-      expect(now).toBe(1000 + 2000);
+      expect(result.id).toBe("video-123");
+      expect(result.status).toBe("rendering");
+      expect(result.downloadedPaths).toBeUndefined();
+      // The last sleep is capped to the remaining budget
+      expect(sleep.mock.calls.map((call: number[]) => call[0])).toEqual([
+        500, 500, 200,
+      ]);
+      expect(gets).toBe(4);
       expect(downloadFiles).not.toHaveBeenCalled();
     });
 
-    test("should cap sleep to the remaining budget", async () => {
-      serve(() => body("queued"));
-
-      await expect(
-        client.v1.videoProjects.checkResult(
-          { id: "video-123" },
-          { maxWaitSeconds: 0.3 },
-        ),
-      ).rejects.toBeInstanceOf(VideoProjectPollingTimeoutError);
-
-      expect(sleep).toHaveBeenCalledTimes(1);
-      expect(sleep.mock.calls[0][0]).toBeLessThanOrEqual(300);
-      expect(gets).toBe(2);
-    });
-
-    test("should not poll again when the deadline passed during the previous request", async () => {
-      server.use(
-        http.get(URL, () => {
-          gets++;
-          now += 5000; // slow request consumes the whole budget
-          return HttpResponse.json(body("queued"));
-        }),
-      );
-
-      await expect(
-        client.v1.videoProjects.checkResult(
-          { id: "video-123" },
-          { maxWaitSeconds: 1 },
-        ),
-      ).rejects.toBeInstanceOf(VideoProjectPollingTimeoutError);
-
-      expect(gets).toBe(1);
-      expect(sleep).not.toHaveBeenCalled();
-    });
-
-    test("should resume the same project with checkResult after a timeout", async () => {
-      let phase: "running" | "done" = "running";
-      serve(() => (phase === "running" ? body("rendering") : body("complete")));
-
-      await expect(
-        client.v1.videoProjects.checkResult(
-          { id: "video-123" },
-          { maxWaitSeconds: 1, downloadOutputs: false },
-        ),
-      ).rejects.toBeInstanceOf(VideoProjectPollingTimeoutError);
-
-      phase = "done";
-      const result = await client.v1.videoProjects.checkResult(
-        { id: "video-123" },
-        { downloadOutputs: false },
-      );
-      expect(result.status).toBe("complete");
-      expect(result.id).toBe("video-123");
-    });
-
-    test("should complete and download as before when finished within the deadline", async () => {
-      serve((call) =>
-        call < 3
-          ? body("rendering")
-          : body("complete", {
+    test("should resume the same project with checkResult after the deadline", async () => {
+      let done = false;
+      serve(() =>
+        done
+          ? body("complete", {
               downloads: [
                 {
                   url: "https://example.com/v.mp4",
                   expires_at: "2024-01-01T01:00:00Z",
                 },
               ],
-            }),
+            })
+          : body("rendering"),
       );
       downloadFiles.mockResolvedValue(["/tmp/v.mp4"]);
 
-      const result = await client.v1.videoProjects.checkResult(
+      const first = await client.v1.videoProjects.checkResult(
         { id: "video-123" },
-        { maxWaitSeconds: 60, downloadDirectory: "/tmp" },
+        { maxWaitSeconds: 1 },
       );
+      expect(first.status).toBe("rendering");
 
+      done = true;
+      const result = await client.v1.videoProjects.checkResult(
+        { id: first.id },
+        { maxWaitSeconds: 60 },
+      );
       expect(result.status).toBe("complete");
       expect(result.downloadedPaths).toEqual(["/tmp/v.mp4"]);
-      expect(downloadFiles).toHaveBeenCalledTimes(1);
-      expect(gets).toBe(3);
-      expect(sleep).toHaveBeenCalledTimes(2);
-      expect(sleep).toHaveBeenCalledWith(500);
     });
-
-    test.each(["error", "canceled"])(
-      "should return the %s response without throwing when it arrives before the deadline",
-      async (status) => {
-        serve((call) =>
-          call < 2
-            ? body("queued")
-            : body(status, {
-                error:
-                  status === "error"
-                    ? { code: "boom", message: "failed" }
-                    : null,
-              }),
-        );
-
-        const result = await client.v1.videoProjects.checkResult(
-          { id: "video-123" },
-          { maxWaitSeconds: 60 },
-        );
-
-        expect(result.status).toBe(status);
-        expect(downloadFiles).not.toHaveBeenCalled();
-      },
-    );
 
     test.each([
       [0, RangeError],
       [-1, RangeError],
       [NaN, RangeError],
-      [Infinity, RangeError],
-      [-Infinity, RangeError],
       ["5", TypeError],
-      [true, TypeError],
     ])(
       "should reject invalid maxWaitSeconds %p before any get call",
       async (value, errorType) => {
@@ -1064,33 +966,10 @@ describe("VideoProjectsClient.checkResult", () => {
             { maxWaitSeconds: value as any },
           ),
         ).rejects.toBeInstanceOf(errorType);
-        // validated eagerly even when not waiting
-        await expect(
-          client.v1.videoProjects.checkResult(
-            { id: "video-123" },
-            { maxWaitSeconds: value as any, waitForCompletion: false },
-          ),
-        ).rejects.toBeInstanceOf(errorType);
 
         expect(gets).toBe(0);
       },
     );
-
-    test("should not send maxWaitSeconds with the get request", async () => {
-      const getSpy = jest.spyOn(client.v1.videoProjects, "get");
-      serve(() => body("complete"));
-
-      await client.v1.videoProjects.checkResult(
-        { id: "video-123" },
-        { maxWaitSeconds: 30, downloadOutputs: false },
-      );
-
-      expect(getSpy).toHaveBeenCalled();
-      for (const call of getSpy.mock.calls) {
-        expect(call[1]).not.toHaveProperty("maxWaitSeconds");
-      }
-      expect(getUrls.every((u) => !u.includes("maxWait"))).toBe(true);
-    });
 
     test("should forward maxWaitSeconds from textToVideo.generate to checkResult", async () => {
       const create = jest

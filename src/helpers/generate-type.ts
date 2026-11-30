@@ -29,14 +29,10 @@ export type GenerateOptions = RequestOptions & {
  */
 export type VideoGenerateOptions = GenerateOptions & {
   /**
-   * Maximum number of seconds to keep polling for completion. Opt-in.
-   *
-   * This only bounds client-side polling. When it elapses, a
-   * `VideoProjectPollingTimeoutError` is thrown. The project keeps running on
-   * the server, is not canceled, and no new generation is started. Resume with
-   * `client.v1.videoProjects.checkResult({ id })`. Per-request HTTP timeouts are
-   * separate. Must be a finite number greater than 0.
-   *
+   * Maximum number of seconds to keep polling for completion. When it elapses,
+   * the latest response is returned as is, without downloads. The project keeps
+   * running and can be resumed with `checkResult`. Must be a finite number
+   * greater than 0.
    * @default undefined (poll until the project reaches a terminal status)
    */
   maxWaitSeconds?: number | undefined;

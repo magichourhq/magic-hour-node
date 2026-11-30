@@ -10,13 +10,13 @@ Poll the details API to check on the status of the rendering. Optionally can als
 
 #### Parameters
 
-| Parameter           | Required | Description                                                                                           | Example          |
-| ------------------- | :------: | ----------------------------------------------------------------------------------------------------- | ---------------- |
-| `id`                |    ✓     | Unique ID of the image project. This value is returned by all of the POST APIs that create an image.  | `"cuid-example"` |
-| `waitForCompletion` |    ✗     | Whether to wait for the project to complete.                                                          | `True`           |
-| `downloadOutputs`   |    ✗     | Whether to download the generated files                                                               | `True`           |
-| `downloadDirectory` |    ✗     | Directory to save downloaded files (defaults to current directory)                                    | `"./outputs"`    |
-| `maxWaitSeconds`    |    ✗     | Maximum seconds to keep polling. Omit to poll until the project finishes. Must be a finite number > 0 | `600`            |
+| Parameter           | Required | Description                                                                                          | Example          |
+| ------------------- | :------: | ---------------------------------------------------------------------------------------------------- | ---------------- |
+| `id`                |    ✓     | Unique ID of the image project. This value is returned by all of the POST APIs that create an image. | `"cuid-example"` |
+| `waitForCompletion` |    ✗     | Whether to wait for the project to complete.                                                         | `True`           |
+| `downloadOutputs`   |    ✗     | Whether to download the generated files                                                              | `True`           |
+| `downloadDirectory` |    ✗     | Directory to save downloaded files (defaults to current directory)                                   | `"./outputs"`    |
+| `maxWaitSeconds`    |    ✗     | Maximum seconds to keep polling. When it elapses, the latest response is returned                    | `600`            |
 
 #### Synchronous Client
 
@@ -34,10 +34,6 @@ const result = await client.v1.videoProjects.checkResult(
   },
 );
 ```
-
-#### Polling deadline
-
-`maxWaitSeconds` is opt-in and bounds client-side polling only. When the budget is spent, `checkResult` throws `VideoProjectPollingTimeoutError` with `projectId`, the last known `status` and `lastResponse`. The project keeps running on the server and is not canceled. Call `checkResult` again with the same ID to resume. Per-request HTTP timeouts are separate, so a status request in flight can finish after the deadline. Invalid values throw before any request. See [Bounding video polling](../../../../README.md#bounding-video-polling-with-maxwaitseconds) for an example.
 
 <!-- CUSTOM DOCS END -->
 

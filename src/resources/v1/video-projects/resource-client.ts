@@ -10,10 +10,7 @@ import { types } from "magic-hour";
 import { downloadFiles } from "magic-hour/helpers/download";
 import { DownloadError } from "magic-hour/helpers/download-error";
 import { VideoGenerateOptions } from "magic-hour/helpers/generate-type";
-import {
-  VideoProjectPollingTimeoutError,
-  validateMaxWaitSeconds,
-} from "magic-hour/helpers/polling";
+import { validateMaxWaitSeconds } from "magic-hour/helpers/polling";
 import { sleep } from "magic-hour/helpers/sleep";
 import { getLogger } from "magic-hour/logger";
 import * as requests from "magic-hour/resources/v1/video-projects/request-types";
@@ -47,9 +44,7 @@ export class VideoProjectsClient extends CoreResourceClient {
    * and downloads the output files.
    *
    * @param request - Request object containing the video project ID
-   * @param opts - Additional request options. `maxWaitSeconds` optionally bounds client-side
-   * polling: when it elapses, a `VideoProjectPollingTimeoutError` is thrown. The project keeps
-   * running on the server and can be resumed by calling `checkResult` again.
+   * @param opts - Additional request options
    * @returns The video project response with optional downloaded file paths included
    */
   async checkResult(
@@ -88,10 +83,15 @@ export class VideoProjectsClient extends CoreResourceClient {
 
     while (!["complete", "error", "canceled"].includes(apiResponse.status)) {
       let sleepMs = pollInterval * 1000; // Convert seconds to milliseconds
-      if (deadline !== undefined && maxWaitSeconds !== undefined) {
+      if (deadline !== undefined) {
         const remaining = deadline - Date.now();
         if (remaining <= 0) {
-          throw this.pollingTimeout(request.id, apiResponse, maxWaitSeconds);
+          getLogger().info(
+            `Video project ${request.id} is still ${apiResponse.status} after ${maxWaitSeconds} seconds. Stopping polling.`,
+          );
+          return {
+            ...apiResponse,
+          };
         }
         sleepMs = Math.min(sleepMs, remaining);
       }
@@ -155,22 +155,6 @@ export class VideoProjectsClient extends CoreResourceClient {
       downloadedPaths,
       ...(downloadErrors.length > 0 ? { downloadErrors } : {}),
     };
-  }
-
-  private pollingTimeout(
-    id: string,
-    lastResponse: types.V1VideoProjectsGetResponse,
-    maxWaitSeconds: number,
-  ): VideoProjectPollingTimeoutError {
-    getLogger().warn(
-      `Stopped polling video project ${id} after ${maxWaitSeconds} seconds (status: ${lastResponse.status}). It is still running on the server.`,
-    );
-    return new VideoProjectPollingTimeoutError(
-      id,
-      lastResponse.status,
-      maxWaitSeconds,
-      lastResponse,
-    );
   }
 
   /**
