@@ -92,7 +92,7 @@ console.log(`Downloaded files: ${response.downloadedPaths}`);
 
 ### Bounding video polling with `maxWaitSeconds`
 
-By default, polling continues until the project is `complete`, `error` or `canceled`. Pass `maxWaitSeconds` to `videoProjects.checkResult()` or any video `generate()` to stop polling after that many seconds. The SDK then returns the latest response as is (for example `status: "rendering"`), without downloads. The project is not canceled and keeps running, so do not generate again: resume with `checkResult`. This bounds the polling loop only; per-request HTTP timeouts are separate. Values that are not greater than 0 are ignored.
+By default, polling continues until the project is `complete`, `error` or `canceled`. Pass `maxWaitSeconds` to `videoProjects.checkResult()` or any video `generate()`, or set the `MAGIC_HOUR_MAX_WAIT_SECONDS` environment variable, to stop polling after that many seconds. The SDK then returns the latest response as is (for example `status: "rendering"`), without downloads. The project is not canceled and keeps running, so do not generate again: resume with `checkResult`. This bounds the polling loop only; per-request HTTP timeouts are separate. Values that are not greater than 0 are ignored.
 
 ```ts
 const response = await client.v1.textToVideo.generate(

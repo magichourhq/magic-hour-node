@@ -58,11 +58,11 @@ export class VideoProjectsClient extends CoreResourceClient {
       ...requestOpts
     } = opts || {};
 
+    const maxWait =
+      maxWaitSeconds ??
+      parseFloat(process.env["MAGIC_HOUR_MAX_WAIT_SECONDS"] || "");
     // Values that are not greater than 0 mean no deadline
-    const deadline =
-      maxWaitSeconds !== undefined && maxWaitSeconds > 0
-        ? Date.now() + maxWaitSeconds * 1000
-        : Infinity;
+    const deadline = maxWait > 0 ? Date.now() + maxWait * 1000 : Infinity;
 
     let apiResponse = await this.get({ id: request.id }, requestOpts);
 
@@ -84,7 +84,7 @@ export class VideoProjectsClient extends CoreResourceClient {
       const remaining = deadline - Date.now();
       if (remaining <= 0) {
         getLogger().info(
-          `Video project ${request.id} is still ${apiResponse.status} after ${maxWaitSeconds} seconds. Stopping polling.`,
+          `Video project ${request.id} is still ${apiResponse.status} after ${maxWait} seconds. Stopping polling.`,
         );
         return {
           ...apiResponse,

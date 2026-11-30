@@ -27,7 +27,7 @@ export type GenerateOptions = RequestOptions & {
    * the latest response is returned as is, without downloads. The project keeps
    * running and can be resumed with `checkResult`. Values that are not greater
    * than 0 are ignored. Applied to video projects only for now.
-   * @default undefined (poll until the project reaches a terminal status)
+   * @default the `MAGIC_HOUR_MAX_WAIT_SECONDS` environment variable, or no deadline
    */
   maxWaitSeconds?: number | undefined;
 };

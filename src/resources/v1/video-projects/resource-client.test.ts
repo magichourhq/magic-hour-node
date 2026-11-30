@@ -44,6 +44,7 @@ describe("VideoProjectsClient.checkResult", () => {
 
     // Clean up environment variables
     delete process.env["MAGIC_HOUR_POLL_INTERVAL"];
+    delete process.env["MAGIC_HOUR_MAX_WAIT_SECONDS"];
   });
 
   describe("Basic functionality", () => {
@@ -963,6 +964,18 @@ describe("VideoProjectsClient.checkResult", () => {
         expect(gets).toBe(4);
       },
     );
+
+    test("should use MAGIC_HOUR_MAX_WAIT_SECONDS when the option is omitted", async () => {
+      process.env["MAGIC_HOUR_MAX_WAIT_SECONDS"] = "1";
+      serve(() => body("rendering"));
+
+      const result = await client.v1.videoProjects.checkResult({
+        id: "video-123",
+      });
+
+      expect(result.status).toBe("rendering");
+      expect(gets).toBe(3);
+    });
 
     test("should receive maxWaitSeconds from a video generate helper", async () => {
       jest
