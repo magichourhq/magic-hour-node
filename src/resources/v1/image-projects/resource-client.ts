@@ -54,8 +54,15 @@ export class ImageProjectsClient extends CoreResourceClient {
       waitForCompletion = true,
       downloadOutputs = true,
       downloadDirectory = undefined,
+      maxWaitSeconds,
       ...requestOpts
     } = opts || {};
+
+    const maxWait =
+      maxWaitSeconds ??
+      parseFloat(process.env["MAGIC_HOUR_MAX_WAIT_SECONDS"] || "");
+    // Values that are not greater than 0 mean no deadline
+    const deadline = maxWait > 0 ? Date.now() + maxWait * 1000 : Infinity;
 
     let apiResponse = await this.get({ id: request.id }, requestOpts);
 
@@ -74,7 +81,16 @@ export class ImageProjectsClient extends CoreResourceClient {
     );
 
     while (!["complete", "error", "canceled"].includes(apiResponse.status)) {
-      await sleep(pollInterval * 1000); // Convert seconds to milliseconds
+      const remaining = deadline - Date.now();
+      if (remaining <= 0) {
+        getLogger().info(
+          `Image project ${request.id} is still ${apiResponse.status} after ${maxWait} seconds. Stopping polling.`,
+        );
+        return {
+          ...apiResponse,
+        };
+      }
+      await sleep(Math.min(pollInterval * 1000, remaining)); // Convert seconds to milliseconds
       getLogger().info(
         `Image project ${apiResponse.id} status: ${apiResponse.status}, waiting for ${pollInterval} seconds and checking again`,
       );

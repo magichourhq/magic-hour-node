@@ -380,6 +380,31 @@ describe("AudioProjectsClient.checkResult", () => {
 
       expect(sleep).toHaveBeenCalledTimes(2);
     });
+
+    test("should return the latest response when maxWaitSeconds elapses", async () => {
+      let now = 0;
+      const nowSpy = jest.spyOn(Date, "now").mockImplementation(() => now);
+      const getMock = jest
+        .spyOn(client.v1.audioProjects, "get")
+        .mockImplementation((async () => {
+          now += 500; // each status request takes 500 ms
+          return {
+            id: "project-123",
+            status: now > 5000 ? "complete" : "rendering",
+          };
+        }) as any);
+
+      const result = await client.v1.audioProjects.checkResult(
+        { id: "project-123" },
+        { maxWaitSeconds: 1.2 },
+      );
+      nowSpy.mockRestore();
+
+      expect(result.status).toBe("rendering");
+      expect(getMock).toHaveBeenCalledTimes(3);
+      expect(sleep).toHaveBeenLastCalledWith(200);
+      expect(downloadFiles).not.toHaveBeenCalled();
+    });
   });
 
   describe("Download functionality", () => {
