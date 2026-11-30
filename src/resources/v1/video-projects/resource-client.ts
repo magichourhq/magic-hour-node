@@ -1,4 +1,3 @@
-import { performance } from "perf_hooks";
 import {
   ApiPromise,
   CoreClient,
@@ -69,7 +68,7 @@ export class VideoProjectsClient extends CoreResourceClient {
     const deadline =
       maxWaitSeconds === undefined
         ? undefined
-        : performance.now() + maxWaitSeconds * 1000;
+        : Date.now() + maxWaitSeconds * 1000;
 
     let apiResponse = await this.get({ id: request.id }, requestOpts);
 
@@ -90,7 +89,7 @@ export class VideoProjectsClient extends CoreResourceClient {
     while (!["complete", "error", "canceled"].includes(apiResponse.status)) {
       let sleepMs = pollInterval * 1000; // Convert seconds to milliseconds
       if (deadline !== undefined && maxWaitSeconds !== undefined) {
-        const remaining = deadline - performance.now();
+        const remaining = deadline - Date.now();
         if (remaining <= 0) {
           throw this.pollingTimeout(request.id, apiResponse, maxWaitSeconds);
         }

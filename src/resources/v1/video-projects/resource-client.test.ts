@@ -3,7 +3,6 @@ import Client, {
   VideoProjectPollingTimeoutError,
 } from "magic-hour";
 import { VideoProjectsClient } from "magic-hour/resources/v1/video-projects";
-import { performance } from "perf_hooks";
 import { setupServer } from "msw/node";
 import { http, HttpResponse } from "msw";
 
@@ -882,12 +881,12 @@ describe("VideoProjectsClient.checkResult", () => {
     let getUrls: string[];
     let nowSpy: jest.SpyInstance;
 
-    // Controlled monotonic clock: only the mocked sleep advances it.
+    // Controlled clock: only the mocked sleep advances it.
     beforeEach(() => {
       now = 1000;
       gets = 0;
       getUrls = [];
-      nowSpy = jest.spyOn(performance, "now").mockImplementation(() => now);
+      nowSpy = jest.spyOn(Date, "now").mockImplementation(() => now);
       sleep.mockImplementation(async (ms: number) => {
         now += ms;
       });
