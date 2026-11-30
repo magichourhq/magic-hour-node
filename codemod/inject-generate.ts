@@ -301,10 +301,9 @@ async function main() {
         : []),
       {
         moduleSpecifier: "magic-hour/helpers/generate-type",
-        namedImports: [
-          isVideo ? "VideoGenerateOptions" : "GenerateOptions",
-          "GenerateRequestType",
-        ],
+        namedImports: isVideo
+          ? ["GenerateRequestType", "VideoGenerateOptions"]
+          : ["GenerateOptions", "GenerateRequestType"],
       },
     ];
     for (const imp of importsToAdd) {

@@ -8,8 +8,8 @@ import {
 
 import { types } from "magic-hour";
 import {
-  VideoGenerateOptions,
   GenerateRequestType,
+  VideoGenerateOptions,
 } from "magic-hour/helpers/generate-type";
 import { validateMaxWaitSeconds } from "magic-hour/helpers/polling";
 import { getLogger } from "magic-hour/logger";

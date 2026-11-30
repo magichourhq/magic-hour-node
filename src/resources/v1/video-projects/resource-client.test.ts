@@ -854,7 +854,7 @@ describe("VideoProjectsClient.checkResult", () => {
     });
   });
 
-  describe("maxWaitSeconds polling deadline", () => {
+  describe("Polling deadline", () => {
     const URL = "https://api.magichour.ai/v1/video-projects/video-123";
     const body = (status: string, extra: Record<string, unknown> = {}) => ({
       id: "video-123",
@@ -879,20 +879,21 @@ describe("VideoProjectsClient.checkResult", () => {
     let now = 0;
     let gets: number;
     let getUrls: string[];
+    let nowSpy: jest.SpyInstance;
 
     // Controlled monotonic clock: only the mocked sleep advances it.
     beforeEach(() => {
       now = 1000;
       gets = 0;
       getUrls = [];
-      jest.spyOn(performance, "now").mockImplementation(() => now);
+      nowSpy = jest.spyOn(performance, "now").mockImplementation(() => now);
       sleep.mockImplementation(async (ms: number) => {
         now += ms;
       });
     });
 
     afterEach(() => {
-      jest.restoreAllMocks();
+      nowSpy.mockRestore();
       sleep.mockReset();
       sleep.mockResolvedValue(undefined);
     });
@@ -907,7 +908,7 @@ describe("VideoProjectsClient.checkResult", () => {
       );
     };
 
-    test("throws VideoProjectPollingTimeoutError and stops polling after the deadline", async () => {
+    test("should throw VideoProjectPollingTimeoutError and stop polling after the deadline", async () => {
       serve(() => body("rendering"));
 
       let error: any;
@@ -937,7 +938,7 @@ describe("VideoProjectsClient.checkResult", () => {
       expect(downloadFiles).not.toHaveBeenCalled();
     });
 
-    test("caps sleep to the remaining budget", async () => {
+    test("should cap sleep to the remaining budget", async () => {
       serve(() => body("queued"));
 
       await expect(
@@ -952,7 +953,7 @@ describe("VideoProjectsClient.checkResult", () => {
       expect(gets).toBe(1);
     });
 
-    test("treats a sleep that wakes up to 1ms early as reaching the deadline (no extra get)", async () => {
+    test("should treat a sleep that wakes up to 1ms early as reaching the deadline", async () => {
       serve(() => body("queued"));
       sleep.mockImplementation(async (ms: number) => {
         now += ms - 0.5; // timer woke slightly early
@@ -969,7 +970,7 @@ describe("VideoProjectsClient.checkResult", () => {
       expect(gets).toBe(1);
     });
 
-    test("does not issue a get when the deadline passed while the previous request was in flight", async () => {
+    test("should not poll again when the deadline passed during the previous request", async () => {
       server.use(
         http.get(URL, () => {
           gets++;
@@ -989,7 +990,7 @@ describe("VideoProjectsClient.checkResult", () => {
       expect(sleep).not.toHaveBeenCalled();
     });
 
-    test("can resume with checkResult on the same id after a timeout", async () => {
+    test("should resume the same project with checkResult after a timeout", async () => {
       let phase: "running" | "done" = "running";
       serve(() => (phase === "running" ? body("rendering") : body("complete")));
 
@@ -1009,7 +1010,7 @@ describe("VideoProjectsClient.checkResult", () => {
       expect(result.id).toBe("video-123");
     });
 
-    test("complete before the deadline behaves as before, including downloads", async () => {
+    test("should complete and download as before when finished within the deadline", async () => {
       serve((call) =>
         call < 3
           ? body("rendering")
@@ -1038,7 +1039,7 @@ describe("VideoProjectsClient.checkResult", () => {
     });
 
     test.each(["error", "canceled"])(
-      "%s before the deadline returns the response without throwing",
+      "should return the %s response without throwing when it arrives before the deadline",
       async (status) => {
         serve((call) =>
           call < 2
@@ -1061,7 +1062,7 @@ describe("VideoProjectsClient.checkResult", () => {
       },
     );
 
-    test("without maxWaitSeconds sleeps the full interval and never times out", async () => {
+    test("should sleep the full interval and never time out without maxWaitSeconds", async () => {
       serve((call) => (call < 50 ? body("rendering") : body("canceled")));
 
       const result = await client.v1.videoProjects.checkResult({
@@ -1083,7 +1084,7 @@ describe("VideoProjectsClient.checkResult", () => {
       ["5", TypeError],
       [true, TypeError],
     ])(
-      "invalid maxWaitSeconds %p throws before any get call",
+      "should reject invalid maxWaitSeconds %p before any get call",
       async (value, errorType) => {
         serve(() => body("complete"));
 
@@ -1105,7 +1106,7 @@ describe("VideoProjectsClient.checkResult", () => {
       },
     );
 
-    test("does not forward maxWaitSeconds into the get request", async () => {
+    test("should not send maxWaitSeconds with the get request", async () => {
       const getSpy = jest.spyOn(client.v1.videoProjects, "get");
       serve(() => body("complete"));
 
