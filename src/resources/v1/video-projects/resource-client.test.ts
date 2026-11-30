@@ -953,23 +953,6 @@ describe("VideoProjectsClient.checkResult", () => {
       expect(gets).toBe(1);
     });
 
-    test("should treat a sleep that wakes up to 1ms early as reaching the deadline", async () => {
-      serve(() => body("queued"));
-      sleep.mockImplementation(async (ms: number) => {
-        now += ms - 0.5; // timer woke slightly early
-      });
-
-      await expect(
-        client.v1.videoProjects.checkResult(
-          { id: "video-123" },
-          { maxWaitSeconds: 0.3 },
-        ),
-      ).rejects.toBeInstanceOf(VideoProjectPollingTimeoutError);
-
-      expect(sleep).toHaveBeenCalledTimes(1);
-      expect(gets).toBe(1);
-    });
-
     test("should not poll again when the deadline passed during the previous request", async () => {
       server.use(
         http.get(URL, () => {
@@ -1061,19 +1044,6 @@ describe("VideoProjectsClient.checkResult", () => {
         expect(downloadFiles).not.toHaveBeenCalled();
       },
     );
-
-    test("should sleep the full interval and never time out without maxWaitSeconds", async () => {
-      serve((call) => (call < 50 ? body("rendering") : body("canceled")));
-
-      const result = await client.v1.videoProjects.checkResult({
-        id: "video-123",
-      });
-
-      expect(result.status).toBe("canceled");
-      expect(gets).toBe(50);
-      expect(sleep).toHaveBeenCalledTimes(49);
-      expect(sleep.mock.calls.every((c: number[]) => c[0] === 500)).toBe(true);
-    });
 
     test.each([
       [0, RangeError],

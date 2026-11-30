@@ -1,12 +1,24 @@
+import type { types } from "magic-hour";
+
 /**
- * Validates the opt-in `maxWaitSeconds` polling deadline.
- *
- * Video `generate()` helpers call this before any upload or project creation so
- * an invalid value fails before paid work starts. `checkResult` calls it too.
- *
- * @throws TypeError when the value is defined and not a number
- * @throws RangeError when the value is not a finite number greater than 0
+ * Thrown when `maxWaitSeconds` elapses before a video project reaches a
+ * terminal status. The project keeps running on the server. Resume with
+ * `client.v1.videoProjects.checkResult({ id })`.
  */
+export class VideoProjectPollingTimeoutError extends Error {
+  constructor(
+    public readonly projectId: string,
+    public readonly status: string,
+    public readonly maxWaitSeconds: number,
+    public readonly lastResponse: types.V1VideoProjectsGetResponse,
+  ) {
+    super(
+      `Stopped polling video project ${projectId} after ${maxWaitSeconds} seconds (last status: ${status}). The project is still running on the server and was not canceled. Resume waiting with client.v1.videoProjects.checkResult({ id: "${projectId}" }).`,
+    );
+    this.name = "VideoProjectPollingTimeoutError";
+  }
+}
+
 export function validateMaxWaitSeconds(value: unknown): void {
   if (value === undefined) return;
   if (typeof value !== "number") {

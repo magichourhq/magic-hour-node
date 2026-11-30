@@ -8,7 +8,7 @@ export {
 } from "make-api-request-js";
 
 export { Client, Client as default } from "magic-hour/client";
-export { VideoProjectPollingTimeoutError } from "magic-hour/helpers/polling-timeout-error";
+export { VideoProjectPollingTimeoutError } from "magic-hour/helpers/polling";
 export type {
   GenerateOptions,
   VideoGenerateOptions,

@@ -11,8 +11,10 @@ import { types } from "magic-hour";
 import { downloadFiles } from "magic-hour/helpers/download";
 import { DownloadError } from "magic-hour/helpers/download-error";
 import { VideoGenerateOptions } from "magic-hour/helpers/generate-type";
-import { validateMaxWaitSeconds } from "magic-hour/helpers/polling";
-import { VideoProjectPollingTimeoutError } from "magic-hour/helpers/polling-timeout-error";
+import {
+  VideoProjectPollingTimeoutError,
+  validateMaxWaitSeconds,
+} from "magic-hour/helpers/polling";
 import { sleep } from "magic-hour/helpers/sleep";
 import { getLogger } from "magic-hour/logger";
 import * as requests from "magic-hour/resources/v1/video-projects/request-types";
@@ -33,9 +35,6 @@ export interface V1VideoProjectsGetResponseWithDownloads
    */
   downloadErrors?: DownloadError["downloadErrors"];
 }
-
-/** Timers can wake slightly early, so a deadline within 1ms counts as reached. */
-const DEADLINE_TOLERANCE_MS = 1;
 
 export class VideoProjectsClient extends CoreResourceClient {
   constructor(coreClient: CoreClient, opts: ResourceClientOptions) {
@@ -66,7 +65,6 @@ export class VideoProjectsClient extends CoreResourceClient {
       ...requestOpts
     } = opts || {};
 
-    // Validate before starting the clock or making any HTTP call.
     validateMaxWaitSeconds(maxWaitSeconds);
     const deadline =
       maxWaitSeconds === undefined
@@ -93,7 +91,7 @@ export class VideoProjectsClient extends CoreResourceClient {
       let sleepMs = pollInterval * 1000; // Convert seconds to milliseconds
       if (deadline !== undefined && maxWaitSeconds !== undefined) {
         const remaining = deadline - performance.now();
-        if (remaining <= DEADLINE_TOLERANCE_MS) {
+        if (remaining <= 0) {
           throw this.pollingTimeout(request.id, apiResponse, maxWaitSeconds);
         }
         sleepMs = Math.min(sleepMs, remaining);
@@ -105,7 +103,7 @@ export class VideoProjectsClient extends CoreResourceClient {
       if (
         deadline !== undefined &&
         maxWaitSeconds !== undefined &&
-        deadline - performance.now() <= DEADLINE_TOLERANCE_MS
+        performance.now() >= deadline
       ) {
         throw this.pollingTimeout(request.id, apiResponse, maxWaitSeconds);
       }

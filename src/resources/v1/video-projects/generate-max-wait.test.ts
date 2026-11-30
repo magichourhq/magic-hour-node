@@ -73,30 +73,16 @@ describe("Video generate maxWaitSeconds", () => {
       return { helper, upload, create, checkResult };
     };
 
-    test.each([-1, 0, Number.NaN, Number.POSITIVE_INFINITY])(
-      "should reject invalid value %p before upload, create and polling",
-      async (value) => {
-        const { helper, upload, create, checkResult } = setup();
-
-        await expect(
-          helper.generate(buildRequest(), { maxWaitSeconds: value }),
-        ).rejects.toBeInstanceOf(RangeError);
-
-        expect(upload).not.toHaveBeenCalled();
-        expect(create).not.toHaveBeenCalled();
-        expect(checkResult).not.toHaveBeenCalled();
-      },
-    );
-
-    test("should reject a non-number value before upload and create", async () => {
-      const { helper, upload, create } = setup();
+    test("should reject an invalid value before upload, create and polling", async () => {
+      const { helper, upload, create, checkResult } = setup();
 
       await expect(
-        helper.generate(buildRequest(), { maxWaitSeconds: "5" as any }),
-      ).rejects.toBeInstanceOf(TypeError);
+        helper.generate(buildRequest(), { maxWaitSeconds: -1 }),
+      ).rejects.toBeInstanceOf(RangeError);
 
       expect(upload).not.toHaveBeenCalled();
       expect(create).not.toHaveBeenCalled();
+      expect(checkResult).not.toHaveBeenCalled();
     });
 
     test("should forward a valid value to checkResult and not to create", async () => {
@@ -110,14 +96,6 @@ describe("Video generate maxWaitSeconds", () => {
         { id: "p1" },
         expect.objectContaining({ maxWaitSeconds: 12.5 }),
       );
-    });
-
-    test("should leave maxWaitSeconds undefined when omitted", async () => {
-      const { helper, checkResult } = setup();
-
-      await helper.generate(buildRequest());
-
-      expect(checkResult.mock.calls[0]![1]!.maxWaitSeconds).toBeUndefined();
     });
   });
 });

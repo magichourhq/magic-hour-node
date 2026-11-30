@@ -37,40 +37,7 @@ const result = await client.v1.videoProjects.checkResult(
 
 #### Polling deadline
 
-`maxWaitSeconds` is opt-in. When omitted, `checkResult` polls until the project is `complete`, `error` or `canceled`, as before.
-
-When set, `checkResult` stops polling once the budget is spent and throws `VideoProjectPollingTimeoutError`. This bounds client-side polling only:
-
-- The project keeps running on the server. It is not canceled and has not failed.
-- Nothing is generated again and no credits are charged again.
-- Per-request HTTP timeouts are separate and unchanged. The deadline bounds the polling loop, not each request: a status request already in flight can finish after the deadline, subject to its own HTTP timeout and retries, so the actual wait can exceed `maxWaitSeconds` by up to one status request.
-- The budget starts when polling begins, at the start of `checkResult`.
-- The error exposes `projectId`, `status` (last known), `maxWaitSeconds` and `lastResponse`.
-- Invalid values (not a number, `NaN`, `Infinity`, `0` or negative) throw before any status request is made (and, for `generate()`, before any upload or project creation).
-
-```typescript
-import { Client, VideoProjectPollingTimeoutError } from "magic-hour";
-
-const client = new Client({ token: process.env["API_TOKEN"]!! });
-
-try {
-  const result = await client.v1.videoProjects.checkResult(
-    { id: "cuid-example" },
-    { maxWaitSeconds: 600 },
-  );
-} catch (error) {
-  if (error instanceof VideoProjectPollingTimeoutError) {
-    // Still running on the server. Resume later with the same id.
-    const result = await client.v1.videoProjects.checkResult({
-      id: error.projectId,
-    });
-  } else {
-    throw error;
-  }
-}
-```
-
-The same option is accepted by the `generate()` methods of video resources, where it applies to the polling step after the project is created. Time spent uploading files and creating the project is not counted, and an invalid value throws before any upload or project creation.
+`maxWaitSeconds` is opt-in and bounds client-side polling only. When the budget is spent, `checkResult` throws `VideoProjectPollingTimeoutError` with `projectId`, the last known `status` and `lastResponse`. The project keeps running on the server and is not canceled. Call `checkResult` again with the same ID to resume. Per-request HTTP timeouts are separate, so a status request in flight can finish after the deadline. Invalid values throw before any request. See [Bounding video polling](../../../../README.md#bounding-video-polling-with-maxwaitseconds) for an example.
 
 <!-- CUSTOM DOCS END -->
 
