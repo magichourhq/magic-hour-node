@@ -7,10 +7,9 @@ import {
 } from "make-api-request-js";
 
 import {
+  GenerateOptions,
   GenerateRequestType,
-  VideoGenerateOptions,
 } from "magic-hour/helpers/generate-type";
-import { validateMaxWaitSeconds } from "magic-hour/helpers/polling";
 import { getLogger } from "magic-hour/logger";
 import * as requests from "magic-hour/resources/v1/ai-video-editor/request-types";
 import { FilesClient } from "magic-hour/resources/v1/files";
@@ -66,14 +65,11 @@ export class AiVideoEditorClient extends CoreResourceClient {
    * );
    * ```
    */
-  async generate(request: GenerateRequest, opts: VideoGenerateOptions = {}) {
-    validateMaxWaitSeconds(opts.maxWaitSeconds);
-
+  async generate(request: GenerateRequest, opts: GenerateOptions = {}) {
     const {
       waitForCompletion = true,
       downloadOutputs = true,
       downloadDirectory = undefined,
-      maxWaitSeconds,
       ...createOpts
     } = opts;
 
@@ -117,7 +113,6 @@ export class AiVideoEditorClient extends CoreResourceClient {
         waitForCompletion,
         downloadOutputs,
         downloadDirectory,
-        maxWaitSeconds,
         ...createOpts,
       },
     );

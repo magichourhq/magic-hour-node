@@ -8,10 +8,9 @@ import {
 
 import { types } from "magic-hour";
 import {
+  GenerateOptions,
   GenerateRequestType,
-  VideoGenerateOptions,
 } from "magic-hour/helpers/generate-type";
-import { validateMaxWaitSeconds } from "magic-hour/helpers/polling";
 import { getLogger } from "magic-hour/logger";
 import { FilesClient } from "magic-hour/resources/v1/files";
 import { VideoProjectsClient } from "magic-hour/resources/v1/video-projects";
@@ -73,14 +72,11 @@ export class VideoToVideoClient extends CoreResourceClient {
    * );
    * ```
    */
-  async generate(request: GenerateRequest, opts: VideoGenerateOptions = {}) {
-    validateMaxWaitSeconds(opts.maxWaitSeconds);
-
+  async generate(request: GenerateRequest, opts: GenerateOptions = {}) {
     const {
       waitForCompletion = true,
       downloadOutputs = true,
       downloadDirectory = undefined,
-      maxWaitSeconds,
       ...createOpts
     } = opts;
 
@@ -130,7 +126,6 @@ export class VideoToVideoClient extends CoreResourceClient {
         waitForCompletion,
         downloadOutputs,
         downloadDirectory,
-        maxWaitSeconds,
         ...createOpts,
       },
     );

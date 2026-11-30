@@ -192,11 +192,6 @@ function isVideoClient(filePath: string): boolean {
     "lip-sync",
     "text-to-video",
     "video-to-video",
-    "ai-video-editor",
-    "ai-video-upscaler",
-    "ai-video-translator",
-    "audio-to-video",
-    "character-replace",
   ];
 
   // Check if any video client name is in the file path
@@ -291,19 +286,9 @@ async function main() {
         namedImports: ["getLogger"],
       },
       projectsClientImport,
-      ...(isVideo
-        ? [
-            {
-              moduleSpecifier: "magic-hour/helpers/polling",
-              namedImports: ["validateMaxWaitSeconds"],
-            },
-          ]
-        : []),
       {
         moduleSpecifier: "magic-hour/helpers/generate-type",
-        namedImports: isVideo
-          ? ["GenerateRequestType", "VideoGenerateOptions"]
-          : ["GenerateOptions", "GenerateRequestType"],
+        namedImports: ["GenerateOptions", "GenerateRequestType"],
       },
     ];
     for (const imp of importsToAdd) {
@@ -496,11 +481,11 @@ async function main() {
       classDecl,
     );
 
-    const methodBody = `${isVideo ? "validateMaxWaitSeconds(opts.maxWaitSeconds);\n\n" : ""}
+    const methodBody = `
 const {
   waitForCompletion = true,
   downloadOutputs = true,
-  downloadDirectory = undefined,${isVideo ? "\n  maxWaitSeconds," : ""}
+  downloadDirectory = undefined,
   ...createOpts
 } = opts;
 
@@ -521,7 +506,7 @@ const result = await projectsClient.checkResult(
   {
     waitForCompletion,
     downloadOutputs,
-    downloadDirectory,${isVideo ? "\n    maxWaitSeconds," : ""}
+    downloadDirectory,
     ...createOpts,
   },
 );
@@ -562,10 +547,7 @@ ${exampleCode.trim()}
         name: "generate",
         parameters: [
           { name: "request", type: "GenerateRequest" },
-          {
-            name: "opts",
-            type: `${isVideo ? "VideoGenerateOptions" : "GenerateOptions"} = {}`,
-          },
+          { name: "opts", type: "GenerateOptions = {}" },
         ],
         statements: methodBody,
         docs: docs,

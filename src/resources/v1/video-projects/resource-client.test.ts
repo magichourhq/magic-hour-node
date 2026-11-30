@@ -2,6 +2,7 @@ import Client, {
   Environment,
   VideoProjectPollingTimeoutError,
 } from "magic-hour";
+import { VideoProjectsClient } from "magic-hour/resources/v1/video-projects";
 import { performance } from "perf_hooks";
 import { setupServer } from "msw/node";
 import { http, HttpResponse } from "msw";
@@ -1090,6 +1091,24 @@ describe("VideoProjectsClient.checkResult", () => {
         expect(call[1]).not.toHaveProperty("maxWaitSeconds");
       }
       expect(getUrls.every((u) => !u.includes("maxWait"))).toBe(true);
+    });
+
+    test("should forward maxWaitSeconds from textToVideo.generate to checkResult", async () => {
+      const create = jest
+        .spyOn(client.v1.textToVideo, "create")
+        .mockResolvedValue({ id: "video-123" } as any);
+      const checkResult = jest
+        .spyOn(VideoProjectsClient.prototype, "checkResult")
+        .mockResolvedValue({ id: "video-123", status: "rendering" } as any);
+
+      await client.v1.textToVideo.generate({} as any, { maxWaitSeconds: 12.5 });
+
+      expect(create.mock.calls[0]![1]).not.toHaveProperty("maxWaitSeconds");
+      expect(checkResult).toHaveBeenCalledWith(
+        { id: "video-123" },
+        expect.objectContaining({ maxWaitSeconds: 12.5 }),
+      );
+      checkResult.mockRestore();
     });
   });
 });
