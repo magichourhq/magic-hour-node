@@ -7,7 +7,7 @@ import {
 } from "make-api-request-js";
 
 import {
-  GenerateOptions,
+  VideoGenerateOptions,
   GenerateRequestType,
 } from "magic-hour/helpers/generate-type";
 import { getLogger } from "magic-hour/logger";
@@ -32,11 +32,12 @@ export class AiVideoTranslatorClient extends CoreResourceClient {
   }
 
   /** Upload a video, create a translation job, and optionally wait and download. */
-  async generate(request: GenerateRequest, opts: GenerateOptions = {}) {
+  async generate(request: GenerateRequest, opts: VideoGenerateOptions = {}) {
     const {
       waitForCompletion = true,
       downloadOutputs = true,
       downloadDirectory = undefined,
+      maxWaitSeconds,
       ...createOpts
     } = opts;
 
@@ -54,7 +55,13 @@ export class AiVideoTranslatorClient extends CoreResourceClient {
 
     return new VideoProjectsClient(this._client, this._opts).checkResult(
       { id: createResponse.id },
-      { waitForCompletion, downloadOutputs, downloadDirectory, ...createOpts },
+      {
+        waitForCompletion,
+        downloadOutputs,
+        downloadDirectory,
+        maxWaitSeconds,
+        ...createOpts,
+      },
     );
   }
 

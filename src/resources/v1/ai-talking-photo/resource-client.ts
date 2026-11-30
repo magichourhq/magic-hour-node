@@ -8,7 +8,7 @@ import {
 
 import { types } from "magic-hour";
 import {
-  GenerateOptions,
+  VideoGenerateOptions,
   GenerateRequestType,
 } from "magic-hour/helpers/generate-type";
 import { getLogger } from "magic-hour/logger";
@@ -75,11 +75,12 @@ export class AiTalkingPhotoClient extends CoreResourceClient {
    * );
    * ```
    */
-  async generate(request: GenerateRequest, opts: GenerateOptions = {}) {
+  async generate(request: GenerateRequest, opts: VideoGenerateOptions = {}) {
     const {
       waitForCompletion = true,
       downloadOutputs = true,
       downloadDirectory = undefined,
+      maxWaitSeconds,
       ...createOpts
     } = opts;
 
@@ -133,6 +134,7 @@ export class AiTalkingPhotoClient extends CoreResourceClient {
         waitForCompletion,
         downloadOutputs,
         downloadDirectory,
+        maxWaitSeconds,
         ...createOpts,
       },
     );

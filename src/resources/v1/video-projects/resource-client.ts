@@ -1,3 +1,4 @@
+import { performance } from "perf_hooks";
 import {
   ApiPromise,
   CoreClient,
@@ -9,7 +10,8 @@ import {
 import { types } from "magic-hour";
 import { downloadFiles } from "magic-hour/helpers/download";
 import { DownloadError } from "magic-hour/helpers/download-error";
-import { GenerateOptions } from "magic-hour/helpers/generate-type";
+import { VideoGenerateOptions } from "magic-hour/helpers/generate-type";
+import { VideoProjectPollingTimeoutError } from "magic-hour/helpers/polling-timeout-error";
 import { sleep } from "magic-hour/helpers/sleep";
 import { getLogger } from "magic-hour/logger";
 import * as requests from "magic-hour/resources/v1/video-projects/request-types";
@@ -43,19 +45,40 @@ export class VideoProjectsClient extends CoreResourceClient {
    * and downloads the output files.
    *
    * @param request - Request object containing the video project ID
-   * @param opts - Additional request options
+   * @param opts - Additional request options. `maxWaitSeconds` optionally bounds client-side
+   * polling: when it elapses, a `VideoProjectPollingTimeoutError` is thrown. The project keeps
+   * running on the server and can be resumed by calling `checkResult` again.
    * @returns The video project response with optional downloaded file paths included
    */
   async checkResult(
     request: requests.GetRequest,
-    opts?: GenerateOptions,
+    opts?: VideoGenerateOptions,
   ): Promise<V1VideoProjectsGetResponseWithDownloads> {
     const {
       waitForCompletion = true,
       downloadOutputs = true,
       downloadDirectory = undefined,
+      maxWaitSeconds,
       ...requestOpts
     } = opts || {};
+
+    // Validate eagerly, before any HTTP call.
+    if (maxWaitSeconds !== undefined) {
+      if (typeof maxWaitSeconds !== "number") {
+        throw new TypeError(
+          `maxWaitSeconds must be a number, received ${typeof maxWaitSeconds}`,
+        );
+      }
+      if (!Number.isFinite(maxWaitSeconds) || maxWaitSeconds <= 0) {
+        throw new RangeError(
+          `maxWaitSeconds must be a finite number greater than 0, received ${maxWaitSeconds}`,
+        );
+      }
+    }
+    const deadline =
+      maxWaitSeconds === undefined
+        ? undefined
+        : performance.now() + maxWaitSeconds * 1000;
 
     let apiResponse = await this.get({ id: request.id }, requestOpts);
 
@@ -74,10 +97,25 @@ export class VideoProjectsClient extends CoreResourceClient {
     );
 
     while (!["complete", "error", "canceled"].includes(apiResponse.status)) {
-      await sleep(pollInterval * 1000); // Convert seconds to milliseconds
+      let sleepMs = pollInterval * 1000; // Convert seconds to milliseconds
+      if (deadline !== undefined && maxWaitSeconds !== undefined) {
+        const remaining = deadline - performance.now();
+        if (remaining <= 0) {
+          throw this.pollingTimeout(request.id, apiResponse, maxWaitSeconds);
+        }
+        sleepMs = Math.min(sleepMs, remaining);
+      }
+      await sleep(sleepMs);
       getLogger().info(
         `Video project ${request.id} status: ${apiResponse.status}, waiting for ${pollInterval} seconds and checking again`,
       );
+      if (
+        deadline !== undefined &&
+        maxWaitSeconds !== undefined &&
+        performance.now() >= deadline
+      ) {
+        throw this.pollingTimeout(request.id, apiResponse, maxWaitSeconds);
+      }
       apiResponse = await this.get({ id: request.id }, requestOpts);
     }
 
@@ -134,6 +172,22 @@ export class VideoProjectsClient extends CoreResourceClient {
       downloadedPaths,
       ...(downloadErrors.length > 0 ? { downloadErrors } : {}),
     };
+  }
+
+  private pollingTimeout(
+    id: string,
+    lastResponse: types.V1VideoProjectsGetResponse,
+    maxWaitSeconds: number,
+  ): VideoProjectPollingTimeoutError {
+    getLogger().warn(
+      `Stopped polling video project ${id} after ${maxWaitSeconds} seconds (status: ${lastResponse.status}). It is still running on the server.`,
+    );
+    return new VideoProjectPollingTimeoutError(
+      id,
+      lastResponse.status,
+      maxWaitSeconds,
+      lastResponse,
+    );
   }
 
   /**

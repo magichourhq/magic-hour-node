@@ -7,7 +7,7 @@ import {
 } from "make-api-request-js";
 
 import {
-  GenerateOptions,
+  VideoGenerateOptions,
   GenerateRequestType,
 } from "magic-hour/helpers/generate-type";
 import { getLogger } from "magic-hour/logger";
@@ -77,11 +77,12 @@ export class CharacterReplaceClient extends CoreResourceClient {
    * );
    * ```
    */
-  async generate(request: GenerateRequest, opts: GenerateOptions = {}) {
+  async generate(request: GenerateRequest, opts: VideoGenerateOptions = {}) {
     const {
       waitForCompletion = true,
       downloadOutputs = true,
       downloadDirectory = undefined,
+      maxWaitSeconds,
       ...createOpts
     } = opts;
 
@@ -135,6 +136,7 @@ export class CharacterReplaceClient extends CoreResourceClient {
         waitForCompletion,
         downloadOutputs,
         downloadDirectory,
+        maxWaitSeconds,
         ...createOpts,
       },
     );

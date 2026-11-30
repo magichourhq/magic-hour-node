@@ -288,7 +288,10 @@ async function main() {
       projectsClientImport,
       {
         moduleSpecifier: "magic-hour/helpers/generate-type",
-        namedImports: ["GenerateOptions", "GenerateRequestType"],
+        namedImports: [
+          isVideo ? "VideoGenerateOptions" : "GenerateOptions",
+          "GenerateRequestType",
+        ],
       },
     ];
     for (const imp of importsToAdd) {
@@ -485,7 +488,7 @@ async function main() {
 const {
   waitForCompletion = true,
   downloadOutputs = true,
-  downloadDirectory = undefined,
+  downloadDirectory = undefined,${isVideo ? "\n  maxWaitSeconds," : ""}
   ...createOpts
 } = opts;
 
@@ -506,7 +509,7 @@ const result = await projectsClient.checkResult(
   {
     waitForCompletion,
     downloadOutputs,
-    downloadDirectory,
+    downloadDirectory,${isVideo ? "\n    maxWaitSeconds," : ""}
     ...createOpts,
   },
 );
@@ -547,7 +550,10 @@ ${exampleCode.trim()}
         name: "generate",
         parameters: [
           { name: "request", type: "GenerateRequest" },
-          { name: "opts", type: "GenerateOptions = {}" },
+          {
+            name: "opts",
+            type: `${isVideo ? "VideoGenerateOptions" : "GenerateOptions"} = {}`,
+          },
         ],
         statements: methodBody,
         docs: docs,

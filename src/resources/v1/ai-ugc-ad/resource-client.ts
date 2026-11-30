@@ -6,7 +6,7 @@ import {
   ResourceClientOptions,
 } from "make-api-request-js";
 
-import { GenerateOptions } from "magic-hour/helpers/generate-type";
+import { VideoGenerateOptions } from "magic-hour/helpers/generate-type";
 import { getLogger } from "magic-hour/logger";
 import * as requests from "magic-hour/resources/v1/ai-ugc-ad/request-types";
 import { FilesClient } from "magic-hour/resources/v1/files";
@@ -45,11 +45,12 @@ export class AiUgcAdClient extends CoreResourceClient {
    * });
    * ```
    */
-  async generate(request: GenerateRequest, opts: GenerateOptions = {}) {
+  async generate(request: GenerateRequest, opts: VideoGenerateOptions = {}) {
     const {
       waitForCompletion = true,
       downloadOutputs = true,
       downloadDirectory = undefined,
+      maxWaitSeconds,
       ...createOpts
     } = opts;
 
@@ -73,6 +74,7 @@ export class AiUgcAdClient extends CoreResourceClient {
         waitForCompletion,
         downloadOutputs,
         downloadDirectory,
+        maxWaitSeconds,
         ...createOpts,
       },
     );

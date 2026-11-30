@@ -65,6 +65,7 @@ The `generate()` function provides a complete end-to-end solution:
 - `waitForCompletion` (boolean, default true): Whether to wait for the project to complete
 - `downloadOutputs` (boolean, default true): Whether to download the generated files
 - `downloadDirectory` (string, optional): Directory to save downloaded files (defaults to current directory)
+- `maxWaitSeconds` (number, optional, video resources only): Maximum seconds to keep polling for completion. Omit it to keep the default unbounded polling
 
 ```ts
 const response = await client.v1.faceSwapPhoto.generate(
@@ -87,6 +88,36 @@ const response = await client.v1.faceSwapPhoto.generate(
 console.log(`Project ID: ${response.id}`);
 console.log(`Status: ${response.status}`);
 console.log(`Downloaded files: ${response.downloadedPaths}`);
+```
+
+### Bounding video polling with `maxWaitSeconds`
+
+Video `generate()` methods accept an opt-in `maxWaitSeconds`. It bounds client-side polling only. When it elapses, the SDK throws `VideoProjectPollingTimeoutError`. This does not cancel the server job, does not mean the generation failed, and never starts a new generation. Per-request HTTP timeouts are separate. Omit it to keep the current behavior of polling until the project finishes. It must be a finite number greater than 0.
+
+```ts
+import { Client, VideoProjectPollingTimeoutError } from "magic-hour";
+
+try {
+  const response = await client.v1.textToVideo.generate(
+    {
+      endSeconds: 5.0,
+      name: "Text To Video video",
+      orientation: "landscape",
+      resolution: "480p",
+      style: { prompt: "a dog running" },
+    },
+    { maxWaitSeconds: 300 },
+  );
+} catch (error) {
+  if (error instanceof VideoProjectPollingTimeoutError) {
+    // The project is still running. Resume without generating again.
+    const response = await client.v1.videoProjects.checkResult({
+      id: error.projectId,
+    });
+  } else {
+    throw error;
+  }
+}
 ```
 
 ### Recovering a local download failure
