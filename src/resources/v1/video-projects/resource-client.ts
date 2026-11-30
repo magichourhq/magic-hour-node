@@ -10,7 +10,6 @@ import { types } from "magic-hour";
 import { downloadFiles } from "magic-hour/helpers/download";
 import { DownloadError } from "magic-hour/helpers/download-error";
 import { VideoGenerateOptions } from "magic-hour/helpers/generate-type";
-import { validateMaxWaitSeconds } from "magic-hour/helpers/polling";
 import { sleep } from "magic-hour/helpers/sleep";
 import { getLogger } from "magic-hour/logger";
 import * as requests from "magic-hour/resources/v1/video-projects/request-types";
@@ -59,11 +58,11 @@ export class VideoProjectsClient extends CoreResourceClient {
       ...requestOpts
     } = opts || {};
 
-    validateMaxWaitSeconds(maxWaitSeconds);
+    // Values that are not greater than 0 mean no deadline
     const deadline =
-      maxWaitSeconds === undefined
-        ? undefined
-        : Date.now() + maxWaitSeconds * 1000;
+      maxWaitSeconds !== undefined && maxWaitSeconds > 0
+        ? Date.now() + maxWaitSeconds * 1000
+        : Infinity;
 
     let apiResponse = await this.get({ id: request.id }, requestOpts);
 
@@ -82,20 +81,16 @@ export class VideoProjectsClient extends CoreResourceClient {
     );
 
     while (!["complete", "error", "canceled"].includes(apiResponse.status)) {
-      let sleepMs = pollInterval * 1000; // Convert seconds to milliseconds
-      if (deadline !== undefined) {
-        const remaining = deadline - Date.now();
-        if (remaining <= 0) {
-          getLogger().info(
-            `Video project ${request.id} is still ${apiResponse.status} after ${maxWaitSeconds} seconds. Stopping polling.`,
-          );
-          return {
-            ...apiResponse,
-          };
-        }
-        sleepMs = Math.min(sleepMs, remaining);
+      const remaining = deadline - Date.now();
+      if (remaining <= 0) {
+        getLogger().info(
+          `Video project ${request.id} is still ${apiResponse.status} after ${maxWaitSeconds} seconds. Stopping polling.`,
+        );
+        return {
+          ...apiResponse,
+        };
       }
-      await sleep(sleepMs);
+      await sleep(Math.min(pollInterval * 1000, remaining)); // Convert seconds to milliseconds
       getLogger().info(
         `Video project ${request.id} status: ${apiResponse.status}, waiting for ${pollInterval} seconds and checking again`,
       );

@@ -950,24 +950,18 @@ describe("VideoProjectsClient.checkResult", () => {
       expect(result.downloadedPaths).toEqual(["/tmp/v.mp4"]);
     });
 
-    test.each([
-      [0, RangeError],
-      [-1, RangeError],
-      [NaN, RangeError],
-      ["5", TypeError],
-    ])(
-      "should reject invalid maxWaitSeconds %p before any get call",
-      async (value, errorType) => {
-        serve(() => body("complete"));
+    test.each([0, -1, NaN])(
+      "should ignore maxWaitSeconds %p and poll until completion",
+      async (value) => {
+        serve((call) => (call < 4 ? body("rendering") : body("complete")));
 
-        await expect(
-          client.v1.videoProjects.checkResult(
-            { id: "video-123" },
-            { maxWaitSeconds: value as any },
-          ),
-        ).rejects.toBeInstanceOf(errorType);
+        const result = await client.v1.videoProjects.checkResult(
+          { id: "video-123" },
+          { maxWaitSeconds: value, downloadOutputs: false },
+        );
 
-        expect(gets).toBe(0);
+        expect(result.status).toBe("complete");
+        expect(gets).toBe(4);
       },
     );
 
