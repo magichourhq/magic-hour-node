@@ -245,28 +245,31 @@ await client.v1.aiImageGenerator.generate(
 
 ## Webhooks
 
-[Webhooks](https://docs.magichour.ai/integration/webhook) notify your server when a project starts, completes or fails. `verifyWebhookSignature` checks that a request was signed with your webhook secret and that its timestamp is within 5 minutes of now (change the window with `toleranceSeconds`). `parseWebhookEvent` returns the event with the same typed payload as `videoProjects.get`, `imageProjects.get` or `audioProjects.get`. It throws if the body is not a `video.*`, `image.*` or `audio.*` event known to this SDK version.
+[Webhooks](https://docs.magichour.ai/integration/webhook) notify your server when a project starts, completes or fails. `webhooks.constructEvent` checks that a request was signed with your webhook secret and that its timestamp is within 5 minutes of now, then returns the event with the same typed payload as `videoProjects.get`, `imageProjects.get` or `audioProjects.get`.
+
+It throws `webhooks.WebhookVerificationError` if the signature or timestamp check fails, and throws if the body is not a `video.*`, `image.*` or `audio.*` event known to this SDK version. Pass a fifth argument to change the 5-minute window, in seconds.
 
 The signature covers the raw request body, so read the body as text or a `Buffer` instead of parsed JSON:
 
 ```ts
 import express from "express";
-import { parseWebhookEvent, verifyWebhookSignature } from "magic-hour";
+import { webhooks } from "magic-hour";
 
 const app = express();
 
 app.post("/webhook", express.text({ type: "application/json" }), (req, res) => {
-  const verified = verifyWebhookSignature({
-    body: req.body,
-    signature: req.get("magic-hour-event-signature"),
-    timestamp: req.get("magic-hour-event-timestamp"),
-    secret: process.env["MAGIC_HOUR_WEBHOOK_SECRET"]!,
-  });
-  if (!verified) {
-    return res.sendStatus(401);
+  let event;
+  try {
+    event = webhooks.constructEvent(
+      req.body,
+      req.get("magic-hour-event-signature"),
+      req.get("magic-hour-event-timestamp"),
+      process.env["MAGIC_HOUR_WEBHOOK_SECRET"]!,
+    );
+  } catch (error) {
+    return res.sendStatus(400);
   }
 
-  const event = parseWebhookEvent(req.body);
   if (event.type === "video.completed") {
     console.log(event.payload.id, event.payload.downloads);
   }

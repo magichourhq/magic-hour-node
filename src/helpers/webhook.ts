@@ -27,30 +27,43 @@ const WebhookEventSchema = z.union([
 export type WebhookEvent = z.infer<typeof WebhookEventSchema>;
 
 /**
- * Check that a webhook request was sent by Magic Hour.
+ * A webhook request that was not signed with the webhook secret, or whose
+ * timestamp is outside the tolerance.
+ */
+export class WebhookVerificationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "WebhookVerificationError";
+  }
+}
+
+/**
+ * Verify a webhook request and return its typed event.
  *
  * Pass the raw request body, before any JSON parsing, and the
  * `magic-hour-event-signature` and `magic-hour-event-timestamp` headers.
+ *
+ * Throws `WebhookVerificationError` if the signature does not match or the
+ * timestamp is more than `tolerance` seconds from now. Throws if the body is
+ * not a `video.*`, `image.*` or `audio.*` event known to this SDK version.
  */
-export function verifyWebhookSignature({
-  body,
-  signature,
-  timestamp,
-  secret,
-  toleranceSeconds = 300,
-}: {
-  body: string | Buffer;
-  signature: string | null | undefined;
-  timestamp: string | null | undefined;
-  secret: string;
-  toleranceSeconds?: number;
-}): boolean {
-  if (!signature || !timestamp) return false;
+export function constructEvent(
+  payload: string | Buffer,
+  signature: string | null | undefined,
+  timestamp: string | null | undefined,
+  secret: string,
+  tolerance = 300,
+): WebhookEvent {
+  if (!signature || !timestamp) {
+    throw new WebhookVerificationError(
+      "Missing the magic-hour-event-signature or magic-hour-event-timestamp header.",
+    );
+  }
 
   const expected = Buffer.from(
     createHmac("sha256", secret)
       .update(`${timestamp}.`)
-      .update(body)
+      .update(payload)
       .digest("hex"),
   );
   const received = Buffer.from(signature);
@@ -58,19 +71,16 @@ export function verifyWebhookSignature({
     received.length !== expected.length ||
     !timingSafeEqual(received, expected)
   ) {
-    return false;
+    throw new WebhookVerificationError(
+      "The signature does not match the payload.",
+    );
   }
 
-  return Math.abs(Date.now() / 1000 - Number(timestamp)) <= toleranceSeconds;
-}
+  if (!(Math.abs(Date.now() / 1000 - Number(timestamp)) <= tolerance)) {
+    throw new WebhookVerificationError(
+      "The timestamp is outside the tolerance.",
+    );
+  }
 
-/**
- * Parse the raw body of a webhook request into a typed event.
- * Verify the request with `verifyWebhookSignature` first.
- *
- * Throws if the body is not a `video.*`, `image.*` or `audio.*` event known
- * to this SDK version.
- */
-export function parseWebhookEvent(body: string | Buffer): WebhookEvent {
-  return WebhookEventSchema.parse(JSON.parse(body.toString()));
+  return WebhookEventSchema.parse(JSON.parse(payload.toString()));
 }

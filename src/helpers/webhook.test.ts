@@ -1,5 +1,5 @@
 import { createHmac } from "crypto";
-import { parseWebhookEvent, verifyWebhookSignature } from "magic-hour";
+import { webhooks } from "magic-hour";
 
 const secret = "whsec_test";
 const body = JSON.stringify({
@@ -38,61 +38,47 @@ function sign(timestamp: string) {
     .digest("hex");
 }
 
-describe("verifyWebhookSignature", () => {
+describe("webhooks.constructEvent", () => {
   const timestamp = String(Math.floor(Date.now() / 1000));
   const signature = sign(timestamp);
 
-  test("should accept a request signed with the webhook secret", () => {
-    expect(verifyWebhookSignature({ body, signature, timestamp, secret })).toBe(
-      true,
-    );
-    expect(
-      verifyWebhookSignature({
-        body: Buffer.from(body),
+  test("should return the typed event of a request signed with the webhook secret", () => {
+    for (const payload of [body, Buffer.from(body)]) {
+      const event = webhooks.constructEvent(
+        payload,
         signature,
         timestamp,
         secret,
-      }),
-    ).toBe(true);
+      );
+
+      expect(event.type).toBe("video.completed");
+      expect(event.payload.creditsCharged).toBe(450);
+      expect(event.payload.downloads[0]?.expiresAt).toBe(
+        "2024-01-02T00:00:00Z",
+      );
+    }
   });
 
-  test("should reject a request that does not match the signature", () => {
-    expect(
-      verifyWebhookSignature({
-        body: body + " ",
-        signature,
-        timestamp,
-        secret,
-      }),
-    ).toBe(false);
-    expect(
-      verifyWebhookSignature({ body, signature, timestamp, secret: "other" }),
-    ).toBe(false);
-    expect(
-      verifyWebhookSignature({ body, signature: null, timestamp, secret }),
-    ).toBe(false);
+  test("should throw for a request that does not match the signature", () => {
+    expect(() =>
+      webhooks.constructEvent(body + " ", signature, timestamp, secret),
+    ).toThrow(webhooks.WebhookVerificationError);
+    expect(() =>
+      webhooks.constructEvent(body, signature, timestamp, "other"),
+    ).toThrow(webhooks.WebhookVerificationError);
+    expect(() =>
+      webhooks.constructEvent(body, undefined, timestamp, secret),
+    ).toThrow(webhooks.WebhookVerificationError);
   });
 
-  test("should reject a timestamp outside the tolerance", () => {
+  test("should throw for a timestamp outside the tolerance", () => {
     const stale = String(Math.floor(Date.now() / 1000) - 301);
 
+    expect(() =>
+      webhooks.constructEvent(body, sign(stale), stale, secret),
+    ).toThrow(webhooks.WebhookVerificationError);
     expect(
-      verifyWebhookSignature({
-        body,
-        signature: sign(stale),
-        timestamp: stale,
-        secret,
-      }),
-    ).toBe(false);
-  });
-});
-
-describe("parseWebhookEvent", () => {
-  test("should return the event with a typed payload", () => {
-    const event = parseWebhookEvent(body);
-
-    expect(event.type).toBe("video.completed");
-    expect(event.payload.creditsCharged).toBe(450);
-    expect(event.payload.downloads[0]?.expiresAt).toBe("2024-01-02T00:00:00Z");
+      webhooks.constructEvent(body, sign(stale), stale, secret, 600).type,
+    ).toBe("video.completed");
   });
 });
