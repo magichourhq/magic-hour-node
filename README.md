@@ -247,6 +247,8 @@ await client.v1.aiImageGenerator.generate(
 
 [Webhooks](https://docs.magichour.ai/integration/webhook) notify your server when a project starts, completes or fails. `webhooks.constructEvent` checks that a request was signed with your webhook secret and that its timestamp is within 5 minutes of now, then returns the event with the same typed payload as `videoProjects.get`, `imageProjects.get` or `audioProjects.get`.
 
+Pass it the raw request body and the request headers. It reads the signature and timestamp headers itself, from a Fetch `Headers` object or from `req.headers` in Node and Express.
+
 The webhook secret is read from the `MAGIC_HOUR_WEBHOOK_SECRET` environment variable. Pass `{ secret }` as the last argument to use another one, and `{ tolerance }` to change the 5-minute window, in seconds.
 
 It throws `webhooks.WebhookVerificationError` if the signature or timestamp check fails. It also throws if there is no webhook secret, or if the body is not a `video.*`, `image.*` or `audio.*` event known to this SDK version.
@@ -262,11 +264,7 @@ const app = express();
 app.post("/webhook", express.text({ type: "application/json" }), (req, res) => {
   let event;
   try {
-    event = webhooks.constructEvent(
-      req.body,
-      req.get("magic-hour-event-signature"),
-      req.get("magic-hour-event-timestamp"),
-    );
+    event = webhooks.constructEvent(req.body, req.headers);
   } catch (error) {
     return res.sendStatus(400);
   }

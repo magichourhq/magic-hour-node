@@ -38,9 +38,32 @@ export class WebhookVerificationError extends Error {
 }
 
 /**
+ * The headers of a webhook request: a Fetch `Headers` object, or the plain
+ * object that Node and Express expose as `req.headers`.
+ */
+export type WebhookHeaders =
+  | { get(name: string): string | null | undefined }
+  | Record<string, string | string[] | undefined>;
+
+function readHeader(headers: WebhookHeaders, name: string): string | undefined {
+  if (typeof headers.get === "function") {
+    return headers.get(name) ?? undefined;
+  }
+  for (const [key, value] of Object.entries(
+    headers as Record<string, string | string[] | undefined>,
+  )) {
+    if (key.toLowerCase() === name) {
+      return Array.isArray(value) ? value[0] : value;
+    }
+  }
+  return undefined;
+}
+
+/**
  * Verify a webhook request and return its typed event.
  *
- * Pass the raw request body, before any JSON parsing, and the
+ * Pass the raw request body, before any JSON parsing, and the request
+ * headers. The signature and timestamp are read from the
  * `magic-hour-event-signature` and `magic-hour-event-timestamp` headers.
  * The webhook secret is read from the `MAGIC_HOUR_WEBHOOK_SECRET` environment
  * variable unless `options.secret` is set.
@@ -52,8 +75,7 @@ export class WebhookVerificationError extends Error {
  */
 export function constructEvent(
   payload: string | Buffer,
-  signature: string | null | undefined,
-  timestamp: string | null | undefined,
+  headers: WebhookHeaders,
   options: { secret?: string | undefined; tolerance?: number | undefined } = {},
 ): WebhookEvent {
   const secret = options.secret ?? process.env["MAGIC_HOUR_WEBHOOK_SECRET"];
@@ -63,6 +85,8 @@ export function constructEvent(
       "Missing the webhook secret. Set MAGIC_HOUR_WEBHOOK_SECRET or pass `secret`.",
     );
   }
+  const signature = readHeader(headers, "magic-hour-event-signature");
+  const timestamp = readHeader(headers, "magic-hour-event-timestamp");
   if (!signature || !timestamp) {
     throw new WebhookVerificationError(
       "Missing the magic-hour-event-signature or magic-hour-event-timestamp header.",
