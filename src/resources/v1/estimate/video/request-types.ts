@@ -32,11 +32,11 @@ export type ListRequest = {
    */
   hasVideoReference?: boolean | undefined;
   /**
-   * The `model` of the create request. Used by `image-to-video`, `text-to-video`, `ai-ugc-ad`, `ai-video-editor`, `character-replace`.
+   * The `model` of the create request. Used by `image-to-video`, `text-to-video`, `ai-ugc-ad`, `ai-video-editor`, `character-replace`. `image-to-video` and `text-to-video` default to `default`, the model the create request picks for your plan, resolution and duration.
    */
   model?: string | undefined;
   /**
-   * The `resolution` of the create request. Used by `image-to-video`, `text-to-video`, `ai-ugc-ad`, `ai-video-editor`, `character-replace`, `audio-to-video`, `ai-video-translator`, `ai-video-upscaler`. `ai-video-translator` defaults to `480p`.
+   * The `resolution` of the create request. Used by `image-to-video`, `text-to-video`, `ai-ugc-ad`, `ai-video-editor`, `character-replace`, `audio-to-video`, `ai-video-translator`, `ai-video-upscaler`. `image-to-video` and `text-to-video` default to the resolution the create request uses on your plan. `ai-video-translator` defaults to `480p`.
    */
   resolution?: string | undefined;
   /**
