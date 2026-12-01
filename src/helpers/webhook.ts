@@ -67,6 +67,9 @@ export function verifyWebhookSignature({
 /**
  * Parse the raw body of a webhook request into a typed event.
  * Verify the request with `verifyWebhookSignature` first.
+ *
+ * Throws if the body is not a `video.*`, `image.*` or `audio.*` event known
+ * to this SDK version.
  */
 export function parseWebhookEvent(body: string | Buffer): WebhookEvent {
   return WebhookEventSchema.parse(JSON.parse(body.toString()));

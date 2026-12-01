@@ -245,7 +245,7 @@ await client.v1.aiImageGenerator.generate(
 
 ## Webhooks
 
-[Webhooks](https://docs.magichour.ai/integration/webhook) notify your server when a project starts, completes or fails. `verifyWebhookSignature` checks that a request was signed with your webhook secret and that its timestamp is within 5 minutes of now (change the window with `toleranceSeconds`). `parseWebhookEvent` returns the event with the same typed payload as `videoProjects.get`, `imageProjects.get` or `audioProjects.get`.
+[Webhooks](https://docs.magichour.ai/integration/webhook) notify your server when a project starts, completes or fails. `verifyWebhookSignature` checks that a request was signed with your webhook secret and that its timestamp is within 5 minutes of now (change the window with `toleranceSeconds`). `parseWebhookEvent` returns the event with the same typed payload as `videoProjects.get`, `imageProjects.get` or `audioProjects.get`. It throws if the body is not a `video.*`, `image.*` or `audio.*` event known to this SDK version.
 
 The signature covers the raw request body, so read the body as text or a `Buffer` instead of parsed JSON:
 
