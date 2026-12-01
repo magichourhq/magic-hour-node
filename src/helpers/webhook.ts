@@ -42,18 +42,27 @@ export class WebhookVerificationError extends Error {
  *
  * Pass the raw request body, before any JSON parsing, and the
  * `magic-hour-event-signature` and `magic-hour-event-timestamp` headers.
+ * The webhook secret is read from the `MAGIC_HOUR_WEBHOOK_SECRET` environment
+ * variable unless `options.secret` is set.
  *
  * Throws `WebhookVerificationError` if the signature does not match or the
- * timestamp is more than `tolerance` seconds from now. Throws if the body is
- * not a `video.*`, `image.*` or `audio.*` event known to this SDK version.
+ * timestamp is more than `options.tolerance` seconds from now (default 300).
+ * Throws if there is no webhook secret, or if the body is not a `video.*`,
+ * `image.*` or `audio.*` event known to this SDK version.
  */
 export function constructEvent(
   payload: string | Buffer,
   signature: string | null | undefined,
   timestamp: string | null | undefined,
-  secret: string,
-  tolerance = 300,
+  options: { secret?: string | undefined; tolerance?: number | undefined } = {},
 ): WebhookEvent {
+  const secret = options.secret ?? process.env["MAGIC_HOUR_WEBHOOK_SECRET"];
+  const tolerance = options.tolerance ?? 300;
+  if (!secret) {
+    throw new Error(
+      "Missing the webhook secret. Set MAGIC_HOUR_WEBHOOK_SECRET or pass `secret`.",
+    );
+  }
   if (!signature || !timestamp) {
     throw new WebhookVerificationError(
       "Missing the magic-hour-event-signature or magic-hour-event-timestamp header.",
