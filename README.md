@@ -243,6 +243,37 @@ await client.v1.aiImageGenerator.generate(
 );
 ```
 
+## Webhooks
+
+[Webhooks](https://docs.magichour.ai/integration/webhook) notify your server when a project starts, completes or fails. `verifyWebhookSignature` checks that a request was signed with your webhook secret and that its timestamp is within 5 minutes of now (change the window with `toleranceSeconds`). `parseWebhookEvent` returns the event with the same typed payload as `videoProjects.get`, `imageProjects.get` or `audioProjects.get`.
+
+The signature covers the raw request body, so read the body as text or a `Buffer` instead of parsed JSON:
+
+```ts
+import express from "express";
+import { parseWebhookEvent, verifyWebhookSignature } from "magic-hour";
+
+const app = express();
+
+app.post("/webhook", express.text({ type: "application/json" }), (req, res) => {
+  const verified = verifyWebhookSignature({
+    body: req.body,
+    signature: req.get("magic-hour-event-signature"),
+    timestamp: req.get("magic-hour-event-timestamp"),
+    secret: process.env["MAGIC_HOUR_WEBHOOK_SECRET"]!,
+  });
+  if (!verified) {
+    return res.sendStatus(401);
+  }
+
+  const event = parseWebhookEvent(req.body);
+  if (event.type === "video.completed") {
+    console.log(event.payload.id, event.payload.downloads);
+  }
+  res.sendStatus(200);
+});
+```
+
 ## Logging
 
 ### Logging Levels
