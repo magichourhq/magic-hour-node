@@ -69,10 +69,5 @@ export function verifyWebhookSignature({
  * Verify the request with `verifyWebhookSignature` first.
  */
 export function parseWebhookEvent(body: string | Buffer): WebhookEvent {
-  const event = JSON.parse(body.toString());
-  return WebhookEventSchema.parse({
-    ...event,
-    // The webhook reference leaves out these two deprecated project fields.
-    payload: { download: null, total_frame_cost: 0, ...event.payload },
-  });
+  return WebhookEventSchema.parse(JSON.parse(body.toString()));
 }

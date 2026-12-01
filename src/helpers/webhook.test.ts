@@ -15,6 +15,7 @@ const body = JSON.stringify({
     enabled: true,
     start_seconds: 0,
     end_seconds: 5,
+    total_frame_cost: 450,
     credits_charged: 450,
     fps: 30,
     error: null,
@@ -24,6 +25,10 @@ const body = JSON.stringify({
         expires_at: "2024-01-02T00:00:00Z",
       },
     ],
+    download: {
+      url: "https://videos.magichour.ai/video-123/output.mp4",
+      expires_at: "2024-01-02T00:00:00Z",
+    },
   },
 });
 
