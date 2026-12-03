@@ -63,7 +63,7 @@ The `generate()` function provides a complete end-to-end solution:
 **Additional Parameters:**
 
 - `waitForCompletion` (boolean, default true): Whether to wait for the project to complete
-- `downloadOutputs` (boolean, default true): Whether to download the generated files
+- `downloadOutputs` (boolean, default true): Save completed files locally when `waitForCompletion` is true.
 - `downloadDirectory` (string, optional): Directory to save downloaded files (defaults to current directory)
 - `maxWaitSeconds` (number, optional): Maximum seconds to keep polling for completion. See [Bounding polling](#bounding-polling-with-maxwaitseconds)
 
@@ -168,7 +168,7 @@ console.log(`Started project: ${projectId}`);
 
 // You must handle the rest:
 // 1. Poll for completion using the image/video projects API
-const result = await client.v1.imageProjects.checkResults(projectId, {
+const result = await client.v1.imageProjects.checkResult({ id: projectId }, {
   waitForCompletion: true,
   downloadOutputs: false,
 });
