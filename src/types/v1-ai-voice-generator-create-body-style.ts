@@ -402,7 +402,6 @@ export type V1AiVoiceGeneratorCreateBodyStyle = {
     | "Dave (rapper)"
     | "Dave Bautista"
     | "Dave Chappelle"
-    | "Dave Grohl"
     | "Dave Rubin"
     | "David Attenborough"
     | "David Beckham"
@@ -2242,7 +2241,6 @@ export type External$V1AiVoiceGeneratorCreateBodyStyle = {
     | "Dave (rapper)"
     | "Dave Bautista"
     | "Dave Chappelle"
-    | "Dave Grohl"
     | "Dave Rubin"
     | "David Attenborough"
     | "David Beckham"
@@ -4085,7 +4083,6 @@ const SchemaIn$V1AiVoiceGeneratorCreateBodyStyle: z.ZodType<
       "Dave (rapper)",
       "Dave Bautista",
       "Dave Chappelle",
-      "Dave Grohl",
       "Dave Rubin",
       "David Attenborough",
       "David Beckham",
@@ -5938,7 +5935,6 @@ const SchemaOut$V1AiVoiceGeneratorCreateBodyStyle: z.ZodType<
       "Dave (rapper)",
       "Dave Bautista",
       "Dave Chappelle",
-      "Dave Grohl",
       "Dave Rubin",
       "David Attenborough",
       "David Beckham",

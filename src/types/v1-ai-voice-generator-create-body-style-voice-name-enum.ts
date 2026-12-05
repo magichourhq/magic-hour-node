@@ -298,7 +298,6 @@ export type V1AiVoiceGeneratorCreateBodyStyleVoiceNameEnum =
   | "Dave (rapper)"
   | "Dave Bautista"
   | "Dave Chappelle"
-  | "Dave Grohl"
   | "Dave Rubin"
   | "David Attenborough"
   | "David Beckham"

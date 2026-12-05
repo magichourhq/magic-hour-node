@@ -20,7 +20,7 @@ export type CreateRequest = {
    */
   name?: string | undefined;
   /**
-   * Output resolution. Determines credits charged for the run.
+   * Output resolution. On Free, use 640px. Resolution determines the credits charged.
    */
   resolution: "1k" | "2k" | "4k" | "640px";
 };
