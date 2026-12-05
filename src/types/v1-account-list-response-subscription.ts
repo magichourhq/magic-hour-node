@@ -13,7 +13,7 @@ import {
 } from "./v1-account-list-response-subscription-price";
 
 /**
- * Details of the account's subscription plan. `null` if the account has no subscription, e.g. a free account, an account that only purchased credit packs, or an account on usage-based API pricing.
+ * Details of the account's subscription plan. `null` if the account has no subscription, e.g. a free account or an account that only purchased credit packs.
  *
  * Reflects the plan currently configured on the subscription. If a plan change is scheduled, `tier` stays on the current plan until the next payment succeeds, so `tier` and `name` can briefly disagree.
  */
