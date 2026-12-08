@@ -209,6 +209,10 @@ export { V1VideoProjectsGetResponseDownload } from "./v1-video-projects-get-resp
 export { V1VideoProjectsGetResponseDownloadsItem } from "./v1-video-projects-get-response-downloads-item";
 export { V1VideoProjectsGetResponseError } from "./v1-video-projects-get-response-error";
 export { V1VideoProjectsGetResponseStatusEnum } from "./v1-video-projects-get-response-status-enum";
+export { V1VideoProjectsListResponse } from "./v1-video-projects-list-response";
+export { V1VideoProjectsListResponseItemsItem } from "./v1-video-projects-list-response-items-item";
+export { V1VideoProjectsListResponseItemsItemStatusEnum } from "./v1-video-projects-list-response-items-item-status-enum";
+export { V1VideoProjectsListStatusEnum } from "./v1-video-projects-list-status-enum";
 export { V1VideoToVideoCreateBody } from "./v1-video-to-video-create-body";
 export { V1VideoToVideoCreateBodyAssets } from "./v1-video-to-video-create-body-assets";
 export { V1VideoToVideoCreateBodyAssetsVideoSourceEnum } from "./v1-video-to-video-create-body-assets-video-source-enum";

@@ -501,6 +501,7 @@ Valid values are: `none`, `error`, `warn`, `info`, `debug` (case insensitive). I
 - [check-result](src/resources/v1/video-projects/README.md#check-result) - Check results
 - [delete](src/resources/v1/video-projects/README.md#delete) - Delete video
 - [get](src/resources/v1/video-projects/README.md#get) - Get video details
+- [list](src/resources/v1/video-projects/README.md#list) - List video projects
 
 ### [v1.videoToVideo](src/resources/v1/video-to-video/README.md)
 

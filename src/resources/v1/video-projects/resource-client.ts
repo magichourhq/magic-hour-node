@@ -4,7 +4,9 @@ import {
   CoreResourceClient,
   RequestOptions,
   ResourceClientOptions,
+  encodeQueryParam,
 } from "make-api-request-js";
+import * as z from "zod";
 
 import { types } from "magic-hour";
 import { downloadFiles } from "magic-hour/helpers/download";
@@ -14,6 +16,7 @@ import { sleep } from "magic-hour/helpers/sleep";
 import { getLogger } from "magic-hour/logger";
 import * as requests from "magic-hour/resources/v1/video-projects/request-types";
 import { Schemas$V1VideoProjectsGetResponse } from "magic-hour/types/v1-video-projects-get-response";
+import { Schemas$V1VideoProjectsListResponse } from "magic-hour/types/v1-video-projects-list-response";
 
 /**
  * Extended response interface that includes downloaded paths
@@ -194,6 +197,56 @@ export class VideoProjectsClient extends CoreResourceClient {
       path: `/v1/video-projects/${request.id}`,
       auth: ["bearerAuth"],
       responseSchema: Schemas$V1VideoProjectsGetResponse.in,
+      opts,
+    });
+  }
+
+  /**
+   * List video projects
+   *
+   * Returns the authenticated account's video projects, newest first. Deleted videos are not included. Filter by status, for example `complete` for finished videos. To get download URLs, pass a project's `id` to Get video details. To fetch the next page, pass the response's next_cursor as cursor.
+   *
+   * GET /v1/video-projects
+   */
+  list(
+    request: requests.ListRequest = {},
+    opts?: RequestOptions,
+  ): ApiPromise<types.V1VideoProjectsListResponse> {
+    return this._client.makeRequest({
+      method: "get",
+      path: "/v1/video-projects",
+      auth: ["bearerAuth"],
+      query: [
+        encodeQueryParam({
+          name: "cursor",
+          value: z.string().optional().parse(request.cursor),
+          style: "form",
+          explode: true,
+        }),
+        encodeQueryParam({
+          name: "limit",
+          value: z.number().int().optional().parse(request.limit),
+          style: "form",
+          explode: true,
+        }),
+        encodeQueryParam({
+          name: "status",
+          value: z
+            .enum([
+              "canceled",
+              "complete",
+              "draft",
+              "error",
+              "queued",
+              "rendering",
+            ])
+            .optional()
+            .parse(request.status),
+          style: "form",
+          explode: true,
+        }),
+      ],
+      responseSchema: Schemas$V1VideoProjectsListResponse.in,
       opts,
     });
   }
