@@ -95,7 +95,7 @@ export type V1AiVoiceClonerCreateBodyStyle = {
       )
     | undefined;
   /**
-   * Text used to generate speech from the cloned voice. The character limit is 5000 characters.
+   * Text used to generate speech from the cloned voice. The character limit is 10000 characters.
    */
   prompt: string;
   /**

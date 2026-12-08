@@ -95,7 +95,7 @@ export type V1AiVoiceGeneratorCreateBodyStyle = {
       )
     | undefined;
   /**
-   * Text used to generate speech. The character limit is 5000 characters.
+   * Text used to generate speech. The character limit is 10000 characters.
    */
   prompt: string;
   /**

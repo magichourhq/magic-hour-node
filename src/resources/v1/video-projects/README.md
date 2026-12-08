@@ -58,6 +58,41 @@ const client = new Client({ token: process.env["API_TOKEN"]!! });
 const res = await client.v1.videoProjects.delete({ id: "cuid-example" });
 ```
 
+### List video projects <a name="list"></a>
+
+Returns the authenticated account's video projects, newest first. Deleted videos are not included. Filter by status, for example `complete` for finished videos. To get download URLs, pass a project's `id` to Get video details. To fetch the next page, pass the response's next_cursor as cursor.
+
+**API Endpoint**: `GET /v1/video-projects`
+
+#### Parameters
+
+| Parameter | Required | Description                                                        | Example      |
+| --------- | :------: | ------------------------------------------------------------------ | ------------ |
+| `cursor`  |    ✗     | Opaque pagination cursor from the previous response's next_cursor. | `"string"`   |
+| `limit`   |    ✗     | Maximum number of videos to return. Defaults to 20.                | `20`         |
+| `status`  |    ✗     | Only return videos with this status.                               | `"complete"` |
+
+#### Example Snippet
+
+```typescript
+import { Client } from "magic-hour";
+
+const client = new Client({ token: process.env["API_TOKEN"]!! });
+const res = await client.v1.videoProjects.list();
+```
+
+#### Response
+
+##### Type
+
+[V1VideoProjectsListResponse](/src/types/v1-video-projects-list-response.ts)
+
+##### Example
+
+```typescript
+{"items": [{"createdAt": "1970-01-01T00:00:00", "id": "cuid-example", "name": "Example Name", "status": "complete", "type": "FACE_SWAP"}], "nextCursor": "string"}
+```
+
 ### Get video details <a name="get"></a>
 
 Check the progress of a video project. The `downloads` field is populated after a successful render.
