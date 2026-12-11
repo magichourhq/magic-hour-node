@@ -43,6 +43,10 @@
  *   - Supported resolutions: 640px, 1k, 2k, 4k
  *   - Available for tiers: creator, pro, business
  *   - Image count allowed: 1, 4, 9, 16
+ * - `nano-banana-3` - from 50 credits/image
+ *   - Supported resolutions: 640px, 1k, 2k, 4k
+ *   - Available for tiers: creator, pro, business
+ *   - Image count allowed: 1, 4, 9, 16
  * - `nano-banana-pro` - from 150 credits/image
  *   - Supported resolutions: 1k, 2k, 4k
  *   - Available for tiers: creator, pro, business
@@ -88,6 +92,7 @@ export type V1AiImageGeneratorCreateBodyModelEnum =
   | "nano-banana-2"
   | "nano-banana-2-lite"
   | "nano-banana-2.1"
+  | "nano-banana-3"
   | "nano-banana-pro"
   | "qwen-image-2.1"
   | "seedream"

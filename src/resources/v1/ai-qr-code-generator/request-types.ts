@@ -12,7 +12,7 @@ import {
  */
 export type CreateRequest = {
   /**
-   * The content of the QR code.
+   * The content of the QR code, up to 1273 UTF-8 bytes.
    */
   content: string;
   /**

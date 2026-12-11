@@ -20,6 +20,7 @@ export type V1TextToVideoCreateBody = {
    * Determines the aspect ratio of the output video.
    *
    * * **`gemini-omni-1.2`**: Supports 16:9, 9:16.
+   * * **`happywan`**: Supports 16:9, 9:16, 1:1.
    * * **`kling-2.6`**: Supports 9:16, 16:9, 1:1.
    * * **`kling-3.0`**: Supports 9:16, 16:9, 1:1.
    * * **`kling-4.0`**: Supports 9:16, 16:9, 1:1.
@@ -42,6 +43,7 @@ export type V1TextToVideoCreateBody = {
    *
    * Audio support varies by model:
    * * **`gemini-omni-1.2`**: Toggle-able: no additional credits for audio
+   * * **`happywan`**: Toggle-able: no additional credits for audio
    * * **`kling-2.6`**: Not supported
    * * **`kling-3.0`**: Toggle-able: audio adds extra credits when enabled
    * * **`kling-4.0`**: Toggle-able: no additional credits for audio
@@ -63,6 +65,7 @@ export type V1TextToVideoCreateBody = {
    * The total duration of the output video in seconds. Supported durations depend on the chosen model:
    *
    * * **`gemini-omni-1.2`**: any integer from 3 to 15
+   * * **`happywan`**: any integer from 2 to 45
    * * **`kling-2.6`**: 5, 10
    * * **`kling-3.0`**: any integer from 3 to 15
    * * **`kling-4.0`**: any integer from 3 to 30
@@ -85,6 +88,7 @@ export type V1TextToVideoCreateBody = {
    *
    * * `default`: automatically selects a model based on subscription tier, resolution and duration.
    * * `gemini-omni-1.2`: Best for precise clips up to 15s, references, and high-resolution output.
+   * * `happywan`: Clips up to 45 seconds with native audio and end-frame control.
    * * `kling-2.6`: Best for action, motion blur, and controlled camera moves.
    * * `kling-3.0`: Best for cinematic stories, references, and optional audio.
    * * `kling-4.0`: Create cinematic videos with image and video references and optional audio.
@@ -109,6 +113,7 @@ export type V1TextToVideoCreateBody = {
         | "default"
         | "gemini-omni-1.1"
         | "gemini-omni-1.2"
+        | "happywan"
         | "kling-1.6"
         | "kling-2.5"
         | "kling-2.5-audio"
@@ -148,6 +153,7 @@ export type V1TextToVideoCreateBody = {
    *
    * Supported models and reference media:
    * * **`gemini-omni-1.2`**: Supports images, videos. Up to 10 references.
+   * * **`happywan`**: Supports images, audio. Up to 10 references.
    * * **`kling-3.0`**: Supports images, videos. Up to 10 references.
    * * **`kling-4.0`**: Supports images, videos. Up to 10 references.
    * * **`minimax-h3`**: Supports images, videos, audio. Up to 10 references. Video references must be 2–15 seconds each and 15 seconds combined, and are used in full. Audio references must be 2–15 seconds each and are used in full.
@@ -164,6 +170,7 @@ export type V1TextToVideoCreateBody = {
    * When you choose a specific model on Free, pass `480p` explicitly for a model that supports it.
    *
    * * **`gemini-omni-1.2`**: Supports 360p, 720p, 1080p, 4k.
+   * * **`happywan`**: Supports 480p, 720p, 1080p.
    * * **`kling-2.6`**: Supports 720p, 1080p.
    * * **`kling-3.0`**: Supports 720p, 1080p, 4k.
    * * **`kling-4.0`**: Supports 720p, 1080p.
@@ -198,6 +205,7 @@ export type External$V1TextToVideoCreateBody = {
         | "default"
         | "gemini-omni-1.1"
         | "gemini-omni-1.2"
+        | "happywan"
         | "kling-1.6"
         | "kling-2.5"
         | "kling-2.5-audio"
@@ -246,6 +254,7 @@ const SchemaIn$V1TextToVideoCreateBody: z.ZodType<
         "default",
         "gemini-omni-1.1",
         "gemini-omni-1.2",
+        "happywan",
         "kling-1.6",
         "kling-2.5",
         "kling-2.5-audio",
@@ -310,6 +319,7 @@ const SchemaOut$V1TextToVideoCreateBody: z.ZodType<
         "default",
         "gemini-omni-1.1",
         "gemini-omni-1.2",
+        "happywan",
         "kling-1.6",
         "kling-2.5",
         "kling-2.5-audio",

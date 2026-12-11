@@ -3,6 +3,7 @@
  * When you choose a specific model on Free, pass `480p` explicitly for a model that supports it.
  *
  * * **`gemini-omni-1.2`**: Supports 360p, 720p, 1080p, 4k.
+ * * **`happywan`**: Supports 480p, 720p, 1080p.
  * * **`kling-2.6`**: Supports 720p, 1080p.
  * * **`kling-3.0`**: Supports 720p, 1080p, 4k.
  * * **`kling-4.0`**: Supports 720p, 1080p.
