@@ -3,6 +3,7 @@
  *
  * * `default`: automatically selects a model based on subscription tier, resolution and duration.
  * * `gemini-omni-1.2`: Best for precise clips up to 15s, references, and high-resolution output.
+ * * `happywan`: Clips up to 45 seconds with native audio and end-frame control.
  * * `kling-2.6`: Best for action, motion blur, and controlled camera moves.
  * * `kling-3.0`: Best for cinematic stories, references, and optional audio.
  * * `kling-4.0`: Create cinematic videos with image and video references and optional audio.
@@ -26,6 +27,7 @@ export type V1ImageToVideoCreateBodyModelEnum =
   | "default"
   | "gemini-omni-1.1"
   | "gemini-omni-1.2"
+  | "happywan"
   | "kling-1.6"
   | "kling-2.5"
   | "kling-2.5-audio"
