@@ -499,6 +499,7 @@ Valid values are: `none`, `error`, `warn`, `info`, `debug` (case insensitive). I
 ### [v1.videoImport](src/resources/v1/video-import/README.md)
 
 - [create](src/resources/v1/video-import/README.md#create) - Import Video
+- [generate](src/resources/v1/video-import/README.md#generate) - Video Import Generate Workflow
 
 ### [v1.videoProjects](src/resources/v1/video-projects/README.md)
 
