@@ -496,6 +496,10 @@ Valid values are: `none`, `error`, `warn`, `info`, `debug` (case insensitive). I
 - [create](src/resources/v1/text-to-video/README.md#create) - Text-to-Video
 - [generate](src/resources/v1/text-to-video/README.md#generate) - Text To Video Generate Workflow
 
+### [v1.videoImport](src/resources/v1/video-import/README.md)
+
+- [create](src/resources/v1/video-import/README.md#create) - Import Video
+
 ### [v1.videoProjects](src/resources/v1/video-projects/README.md)
 
 - [check-result](src/resources/v1/video-projects/README.md#check-result) - Check results

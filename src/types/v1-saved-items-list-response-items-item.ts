@@ -13,6 +13,10 @@ import {
 export type V1SavedItemsListResponseItemsItem = {
   assets: V1SavedItemsListResponseItemsItemAssetsItem[];
   /**
+   * Pass this path in the Image Editor's `assets.image_file_paths`. Collages are saved references. For a single image, include the saved item's @name in the prompt to use it as a reference, or omit the mention to edit it as a photo.
+   */
+  filePath?: string | undefined;
+  /**
    * Unique ID of the saved item.
    */
   id: string;
@@ -33,6 +37,7 @@ export type V1SavedItemsListResponseItemsItem = {
  */
 export type External$V1SavedItemsListResponseItemsItem = {
   assets: External$V1SavedItemsListResponseItemsItemAssetsItem[];
+  file_path?: string | undefined;
   id: string;
   name: string | null;
   type: "brand_kit" | "character" | "moodboard" | "reference" | "voice";
@@ -48,6 +53,7 @@ const SchemaIn$V1SavedItemsListResponseItemsItem: z.ZodType<
 > = z
   .object({
     assets: z.array(Schemas$V1SavedItemsListResponseItemsItemAssetsItem.in),
+    file_path: z.string().optional(),
     id: z.string(),
     name: z.string().nullable(),
     type: z.enum(["brand_kit", "character", "moodboard", "reference", "voice"]),
@@ -55,6 +61,7 @@ const SchemaIn$V1SavedItemsListResponseItemsItem: z.ZodType<
   .transform((obj) => {
     return zodTransform(obj, {
       assets: "assets",
+      file_path: "filePath",
       id: "id",
       name: "name",
       type: "type",
@@ -72,6 +79,7 @@ const SchemaOut$V1SavedItemsListResponseItemsItem: z.ZodType<
 > = z
   .object({
     assets: z.array(Schemas$V1SavedItemsListResponseItemsItemAssetsItem.out),
+    filePath: z.string().optional(),
     id: z.string(),
     name: z.string().nullable(),
     type: z.enum(["brand_kit", "character", "moodboard", "reference", "voice"]),
@@ -79,6 +87,7 @@ const SchemaOut$V1SavedItemsListResponseItemsItem: z.ZodType<
   .transform((obj) => {
     return zodTransform(obj, {
       assets: "assets",
+      filePath: "file_path",
       id: "id",
       name: "name",
       type: "type",

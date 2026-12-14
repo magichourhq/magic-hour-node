@@ -41,11 +41,13 @@ import { LipSyncClient } from "magic-hour/resources/v1/lip-sync";
 import { PhotoColorizerClient } from "magic-hour/resources/v1/photo-colorizer";
 import { SavedItemsClient } from "magic-hour/resources/v1/saved-items";
 import { TextToVideoClient } from "magic-hour/resources/v1/text-to-video";
+import { VideoImportClient } from "magic-hour/resources/v1/video-import";
 import { VideoProjectsClient } from "magic-hour/resources/v1/video-projects";
 import { VideoToVideoClient } from "magic-hour/resources/v1/video-to-video";
 import { VoicesClient } from "magic-hour/resources/v1/voices";
 
 export class V1Client extends CoreResourceClient {
+  private _videoImportLazy?: VideoImportClient; // lazy-loading cache
   private _estimateLazy?: EstimateClient; // lazy-loading cache
   private _voicesLazy?: VoicesClient; // lazy-loading cache
   private _aiVideoUpscalerLazy?: AiVideoUpscalerClient; // lazy-loading cache
@@ -128,6 +130,7 @@ export class V1Client extends CoreResourceClient {
       this.photoColorizer;
       this.savedItems;
       this.textToVideo;
+      this.videoImport;
       this.videoProjects;
       this.videoToVideo;
       this.voices;
@@ -560,6 +563,17 @@ export class V1Client extends CoreResourceClient {
         this._client,
         this._opts,
       ))
+    );
+  }
+
+  get videoImport(): VideoImportClient {
+    return (
+      this._videoImportLazy ??
+      (this._videoImportLazy =
+        new (require("./video-import").VideoImportClient)(
+          this._client,
+          this._opts,
+        ))
     );
   }
 }

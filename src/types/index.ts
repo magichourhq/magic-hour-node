@@ -204,6 +204,9 @@ export { V1TextToVideoCreateBodyResolutionEnum } from "./v1-text-to-video-create
 export { V1TextToVideoCreateBodyStyle } from "./v1-text-to-video-create-body-style";
 export { V1TextToVideoCreateBodyStyleQualityModeEnum } from "./v1-text-to-video-create-body-style-quality-mode-enum";
 export { V1TextToVideoCreateResponse } from "./v1-text-to-video-create-response";
+export { V1VideoImportCreateBody } from "./v1-video-import-create-body";
+export { V1VideoImportCreateBodyAssets } from "./v1-video-import-create-body-assets";
+export { V1VideoImportCreateResponse } from "./v1-video-import-create-response";
 export { V1VideoProjectsGetResponse } from "./v1-video-projects-get-response";
 export { V1VideoProjectsGetResponseDownload } from "./v1-video-projects-get-response-download";
 export { V1VideoProjectsGetResponseDownloadsItem } from "./v1-video-projects-get-response-downloads-item";

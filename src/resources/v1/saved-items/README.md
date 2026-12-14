@@ -34,5 +34,5 @@ const res = await client.v1.savedItems.list();
 ##### Example
 
 ```typescript
-{"items": [{"assets": [{"filePath": "saved-items/user-id/item-id/image.png", "isPrimary": true, "mediaKind": "IMAGE", "url": "http://www.example.com", "urlExpiresAt": "2026-09-17T00:00:00.000Z"}], "id": "cuid-example", "name": "Alex", "type": "character"}], "nextCursor": "string"}
+{"items": [{"assets": [{"filePath": "saved-items/user-id/item-id/image.png", "isPrimary": true, "mediaKind": "IMAGE", "url": "http://www.example.com", "urlExpiresAt": "2026-09-17T00:00:00.000Z"}], "filePath": "saved-items/user-id/item-id/collage-3c1b71cc-4a48-44f9-9230-a2870083ea12.jpg", "id": "cuid-example", "name": "Alex", "type": "character"}], "nextCursor": "string"}
 ```
