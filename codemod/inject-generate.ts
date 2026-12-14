@@ -191,7 +191,6 @@ function isVideoClient(filePath: string): boolean {
     "image-to-video",
     "lip-sync",
     "text-to-video",
-    "video-import",
     "video-to-video",
   ];
 
