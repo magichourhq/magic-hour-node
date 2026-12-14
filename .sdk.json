@@ -1,5 +1,5 @@
 {
-  "id": "f32a1c50-5115-4e90-96de-02ed494e8d76",
+  "id": "db75eb85-c2c4-4c40-99b6-4cdf1408ea15",
   "tracked_paths": [
     {
       "editable": true,
@@ -732,6 +732,22 @@
     {
       "editable": true,
       "path": "src/resources/v1/text-to-video/resource-client.ts"
+    },
+    {
+      "editable": true,
+      "path": "src/resources/v1/video-import/README.md"
+    },
+    {
+      "editable": true,
+      "path": "src/resources/v1/video-import/index.ts"
+    },
+    {
+      "editable": false,
+      "path": "src/resources/v1/video-import/request-types.ts"
+    },
+    {
+      "editable": true,
+      "path": "src/resources/v1/video-import/resource-client.ts"
     },
     {
       "editable": true,
@@ -1611,6 +1627,18 @@
     },
     {
       "editable": false,
+      "path": "src/types/v1-video-import-create-body-assets.ts"
+    },
+    {
+      "editable": false,
+      "path": "src/types/v1-video-import-create-body.ts"
+    },
+    {
+      "editable": false,
+      "path": "src/types/v1-video-import-create-response.ts"
+    },
+    {
+      "editable": false,
       "path": "src/types/v1-video-projects-get-response-download.ts"
     },
     {
@@ -1852,6 +1880,10 @@
     {
       "editable": false,
       "path": "test/v1-text-to-video.test.ts"
+    },
+    {
+      "editable": false,
+      "path": "test/v1-video-import.test.ts"
     },
     {
       "editable": false,

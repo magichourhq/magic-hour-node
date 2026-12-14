@@ -44,6 +44,7 @@
 - [photo-colorizer](resources/v1/photo-colorizer/README.md) - photo-colorizer
 - [saved-items](resources/v1/saved-items/README.md) - saved-items
 - [text-to-video](resources/v1/text-to-video/README.md) - text-to-video
+- [video-import](resources/v1/video-import/README.md) - video-import
 - [video-projects](resources/v1/video-projects/README.md) - video-projects
 - [video-to-video](resources/v1/video-to-video/README.md) - video-to-video
 - [voices](resources/v1/voices/README.md) - voices

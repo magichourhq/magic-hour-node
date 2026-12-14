@@ -36,6 +36,7 @@ export * as photoColorizer from "./photo-colorizer";
 export { V1Client } from "./resource-client";
 export * as savedItems from "./saved-items";
 export * as textToVideo from "./text-to-video";
+export * as videoImport from "./video-import";
 export * as videoProjects from "./video-projects";
 export * as videoToVideo from "./video-to-video";
 export * as voices from "./voices";

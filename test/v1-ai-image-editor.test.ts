@@ -17,7 +17,7 @@ describe("tests client.v1.aiImageEditor.create", () => {
               imageFilePath: "string",
               imageFilePaths: [
                 "api-assets/id/1234.png",
-                "api-assets/id/1235.png",
+                "saved-items/user-id/item-id/collage-3c1b71cc-4a48-44f9-9230-a2870083ea12.jpg",
               ],
             },
             imageCount: 1.0,
@@ -33,7 +33,7 @@ describe("tests client.v1.aiImageEditor.create", () => {
             imageFilePath: "string",
             imageFilePaths: [
               "api-assets/id/1234.png",
-              "api-assets/id/1235.png",
+              "saved-items/user-id/item-id/collage-3c1b71cc-4a48-44f9-9230-a2870083ea12.jpg",
             ],
           },
           imageCount: 1.0,

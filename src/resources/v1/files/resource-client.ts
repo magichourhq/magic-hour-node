@@ -31,10 +31,10 @@ function isUrl(str: string): boolean {
 }
 
 /**
- * Check if the given string is an already-uploaded path (api-assets/).
+ * Check if the given string is an already-uploaded path (api-assets/ or saved-items/).
  */
 function isAlreadyUploaded(str: string): boolean {
-  return str.startsWith("api-assets/");
+  return str.startsWith("api-assets/") || str.startsWith("saved-items/");
 }
 
 /**
@@ -148,7 +148,7 @@ export class FilesClient extends CoreResourceClient {
    * a file path that can be used as input for other Magic Hour API endpoints.
    * The file type is automatically detected from the file extension.
    *
-   * If a URL (http:// or https://) or an already-uploaded path (api-assets/...)
+   * If a URL (http:// or https://) or an already-uploaded path (api-assets/... or saved-items/...)
    * is provided, it will be returned as-is without uploading.
    *
    * @param file - The file to upload. Can be:
