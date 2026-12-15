@@ -108,6 +108,7 @@ export type V1ImageToVideoCreateBody = {
         | "kling-2.6"
         | "kling-3.0"
         | "kling-4.0"
+        | "kling-4.5-preview"
         | "ltx-2"
         | "ltx-2.3"
         | "ltx-2.5"
@@ -187,6 +188,7 @@ export type External$V1ImageToVideoCreateBody = {
         | "kling-2.6"
         | "kling-3.0"
         | "kling-4.0"
+        | "kling-4.5-preview"
         | "ltx-2"
         | "ltx-2.3"
         | "ltx-2.5"
@@ -236,6 +238,7 @@ const SchemaIn$V1ImageToVideoCreateBody: z.ZodType<
         "kling-2.6",
         "kling-3.0",
         "kling-4.0",
+        "kling-4.5-preview",
         "ltx-2",
         "ltx-2.3",
         "ltx-2.5",
@@ -299,6 +302,7 @@ const SchemaOut$V1ImageToVideoCreateBody: z.ZodType<
         "kling-2.6",
         "kling-3.0",
         "kling-4.0",
+        "kling-4.5-preview",
         "ltx-2",
         "ltx-2.3",
         "ltx-2.5",
