@@ -120,6 +120,7 @@ export type CreateRequest = {
         | "kling-2.6"
         | "kling-3.0"
         | "kling-4.0"
+        | "kling-4.5-preview"
         | "ltx-2"
         | "ltx-2.3"
         | "ltx-2.5"
@@ -212,6 +213,7 @@ export type External$CreateRequest = {
         | "kling-2.6"
         | "kling-3.0"
         | "kling-4.0"
+        | "kling-4.5-preview"
         | "ltx-2"
         | "ltx-2.3"
         | "ltx-2.5"
@@ -261,6 +263,7 @@ const SchemaIn$CreateRequest: z.ZodType<
         "kling-2.6",
         "kling-3.0",
         "kling-4.0",
+        "kling-4.5-preview",
         "ltx-2",
         "ltx-2.3",
         "ltx-2.5",
@@ -326,6 +329,7 @@ const SchemaOut$CreateRequest: z.ZodType<
         "kling-2.6",
         "kling-3.0",
         "kling-4.0",
+        "kling-4.5-preview",
         "ltx-2",
         "ltx-2.3",
         "ltx-2.5",

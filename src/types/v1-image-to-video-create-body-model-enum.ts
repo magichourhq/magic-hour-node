@@ -34,6 +34,7 @@ export type V1ImageToVideoCreateBodyModelEnum =
   | "kling-2.6"
   | "kling-3.0"
   | "kling-4.0"
+  | "kling-4.5-preview"
   | "ltx-2"
   | "ltx-2.3"
   | "ltx-2.5"
