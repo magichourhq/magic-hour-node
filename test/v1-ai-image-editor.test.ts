@@ -22,7 +22,7 @@ describe("tests client.v1.aiImageEditor.create", () => {
             },
             imageCount: 1.0,
             model: "flux-2-klein",
-            name: "My Ai Image Editor image",
+            name: "My AI Image Editor image",
             resolution: "640px",
             style: { model: "Nano Banana", prompt: "Give me sunglasses" },
           })
@@ -38,7 +38,7 @@ describe("tests client.v1.aiImageEditor.create", () => {
           },
           imageCount: 1.0,
           model: "flux-2-klein",
-          name: "My Ai Image Editor image",
+          name: "My AI Image Editor image",
           resolution: "640px",
           style: { model: "Nano Banana", prompt: "Give me sunglasses" },
         }),

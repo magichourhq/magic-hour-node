@@ -13,7 +13,7 @@ describe("tests client.v1.aiHeadshotGenerator.create", () => {
         client.v1.aiHeadshotGenerator
           .create({
             assets: { imageFilePath: "api-assets/id/1234.png" },
-            name: "My Ai Headshot image",
+            name: "My AI Headshot image",
             style: {
               prompt:
                 "Professional studio headshot with soft lighting and a neutral background",
@@ -22,7 +22,7 @@ describe("tests client.v1.aiHeadshotGenerator.create", () => {
           .asResponse(),
         client.v1.aiHeadshotGenerator.create({
           assets: { imageFilePath: "api-assets/id/1234.png" },
-          name: "My Ai Headshot image",
+          name: "My AI Headshot image",
           style: {
             prompt:
               "Professional studio headshot with soft lighting and a neutral background",

@@ -15,7 +15,7 @@ describe("tests client.v1.aiImageGenerator.create", () => {
             aspectRatio: "1:1",
             imageCount: 1,
             model: "z-image-turbo",
-            name: "My Ai Image image",
+            name: "My AI Image image",
             orientation: "landscape",
             resolution: "640px",
             style: {
@@ -29,7 +29,7 @@ describe("tests client.v1.aiImageGenerator.create", () => {
           aspectRatio: "1:1",
           imageCount: 1,
           model: "z-image-turbo",
-          name: "My Ai Image image",
+          name: "My AI Image image",
           orientation: "landscape",
           resolution: "640px",
           style: {

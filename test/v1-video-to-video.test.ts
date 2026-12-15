@@ -22,7 +22,7 @@ describe("tests client.v1.videoToVideo.create", () => {
             fps: 30.0,
             fpsResolution: "HALF",
             height: 704,
-            name: "My Video To Video video",
+            name: "My Video to Video video",
             startSeconds: 0.0,
             style: {
               artStyle: "3D Render",
@@ -45,7 +45,7 @@ describe("tests client.v1.videoToVideo.create", () => {
           fps: 30.0,
           fpsResolution: "HALF",
           height: 704,
-          name: "My Video To Video video",
+          name: "My Video to Video video",
           startSeconds: 0.0,
           style: {
             artStyle: "3D Render",
