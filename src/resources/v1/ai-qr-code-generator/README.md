@@ -59,7 +59,7 @@ Create an AI QR code. Each QR code costs 0 credits.
 | `content`     |    ✓     | The content of the QR code, up to 1273 UTF-8 bytes.                                                                                                                                                                                         | `"https://magichour.ai"`     |
 | `style`       |    ✓     |                                                                                                                                                                                                                                             | `{"artStyle": "Watercolor"}` |
 | `└─ artStyle` |    ✓     | To use our templates, pass in one of Watercolor, Cyberpunk City, Ink Landscape, Interior Painting, Japanese Street, Mech, Minecraft, Picasso Painting, Game Map, Spaceship, Chinese Painting, Winter Village, or pass any custom art style. | `"Watercolor"`               |
-| `name`        |    ✗     | Give your image a custom name for easy identification.                                                                                                                                                                                      | `"My Qr Code image"`         |
+| `name`        |    ✗     | Give your image a custom name for easy identification.                                                                                                                                                                                      | `"My QR Code image"`         |
 
 #### Example Snippet
 
@@ -69,7 +69,7 @@ import { Client } from "magic-hour";
 const client = new Client({ token: process.env["API_TOKEN"]!! });
 const res = await client.v1.aiQrCodeGenerator.create({
   content: "https://magichour.ai",
-  name: "My Qr Code image",
+  name: "My QR Code image",
   style: { artStyle: "Watercolor" },
 });
 ```

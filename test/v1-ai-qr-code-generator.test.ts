@@ -13,13 +13,13 @@ describe("tests client.v1.aiQrCodeGenerator.create", () => {
         client.v1.aiQrCodeGenerator
           .create({
             content: "https://magichour.ai",
-            name: "My Qr Code image",
+            name: "My QR Code image",
             style: { artStyle: "Watercolor" },
           })
           .asResponse(),
         client.v1.aiQrCodeGenerator.create({
           content: "https://magichour.ai",
-          name: "My Qr Code image",
+          name: "My QR Code image",
           style: { artStyle: "Watercolor" },
         }),
       ]);

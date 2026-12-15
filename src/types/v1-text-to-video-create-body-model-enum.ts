@@ -7,6 +7,7 @@
  * * `kling-2.6`: Best for action, motion blur, and controlled camera moves.
  * * `kling-3.0`: Best for cinematic stories, references, and optional audio.
  * * `kling-4.0`: Create cinematic videos with image and video references and optional audio.
+ * * `kling-4.5-preview`: Create videos up to 45 seconds with native dialogue, music, and sound effects.
  * * `ltx-2.5`: Fastest for general scenes, long clips, audio, and rapid iteration.
  * * `minimax-h3`: Great for reference-driven clips with native audio and longer durations.
  * * `seedance-1.5`: Best for smooth, consistent motion with an end frame.

@@ -20,7 +20,7 @@ describe("tests client.v1.imageToVideo.create", () => {
             endSeconds: 5.0,
             height: 123,
             model: "ltx-2.5",
-            name: "My Image To Video video",
+            name: "My Image to Video video",
             resolution: "480p",
             style: {
               highQuality: true,
@@ -39,7 +39,7 @@ describe("tests client.v1.imageToVideo.create", () => {
           endSeconds: 5.0,
           height: 123,
           model: "ltx-2.5",
-          name: "My Image To Video video",
+          name: "My Image to Video video",
           resolution: "480p",
           style: {
             highQuality: true,

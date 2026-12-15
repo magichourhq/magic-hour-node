@@ -57,7 +57,7 @@ Create an AI GIF. Each GIF costs 50 credits.
 | -------------- | :------: | ---------------------------------------------------- | ------------------------------------------- |
 | `style`        |    ✓     |                                                      | `{"prompt": "Cute dancing cat, pixel art"}` |
 | `└─ prompt`    |    ✓     | The prompt used for the GIF.                         | `"Cute dancing cat, pixel art"`             |
-| `name`         |    ✗     | Give your gif a custom name for easy identification. | `"My Ai Gif gif"`                           |
+| `name`         |    ✗     | Give your gif a custom name for easy identification. | `"My AI GIF gif"`                           |
 | `outputFormat` |    ✗     | The output file format for the generated animation.  | `"gif"`                                     |
 
 #### Example Snippet
@@ -67,7 +67,7 @@ import { Client } from "magic-hour";
 
 const client = new Client({ token: process.env["API_TOKEN"]!! });
 const res = await client.v1.aiGifGenerator.create({
-  name: "My Ai Gif gif",
+  name: "My AI GIF gif",
   outputFormat: "gif",
   style: { prompt: "Cute dancing cat, pixel art" },
 });

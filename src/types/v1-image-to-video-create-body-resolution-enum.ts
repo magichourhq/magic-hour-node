@@ -7,6 +7,7 @@
  * * **`kling-2.6`**: Supports 720p, 1080p.
  * * **`kling-3.0`**: Supports 720p, 1080p, 4k.
  * * **`kling-4.0`**: Supports 720p, 1080p.
+ * * **`kling-4.5-preview`**: Supports 480p, 1080p.
  * * **`ltx-2.5`**: Supports 480p, 720p, 1080p.
  * * **`minimax-h3`**: Supports 480p, 720p, 1080p.
  * * **`seedance-1.5`**: Supports 480p, 720p, 1080p.

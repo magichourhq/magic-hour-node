@@ -138,7 +138,7 @@ export class VideoToVideoClient extends CoreResourceClient {
    *
    * **What this API does**
    *
-   * Create the same Video To Video you can make in the browser, but programmatically, so you can automate it, run it at scale, or connect it to your own app or workflow.
+   * Create the same Video to Video you can make in the browser, but programmatically, so you can automate it, run it at scale, or connect it to your own app or workflow.
    *
    * **Good for**
    * - Automation and batch processing
