@@ -1,5 +1,5 @@
 {
-  "id": "eaeac1de-53f9-458a-be03-e950ffb376da",
+  "id": "2b100d6e-5e2e-467a-b047-e08bfa46ee17",
   "tracked_paths": [
     {
       "editable": true,
@@ -1407,6 +1407,10 @@
     },
     {
       "editable": false,
+      "path": "src/types/v1-face-swap-create-body-resolution-enum.ts"
+    },
+    {
+      "editable": false,
       "path": "src/types/v1-face-swap-create-body-style-version-enum.ts"
     },
     {
@@ -1432,6 +1436,10 @@
     {
       "editable": false,
       "path": "src/types/v1-face-swap-photo-create-body-assets.ts"
+    },
+    {
+      "editable": false,
+      "path": "src/types/v1-face-swap-photo-create-body-resolution-enum.ts"
     },
     {
       "editable": false,
@@ -1464,6 +1472,10 @@
     {
       "editable": false,
       "path": "src/types/v1-head-swap-create-body-assets.ts"
+    },
+    {
+      "editable": false,
+      "path": "src/types/v1-head-swap-create-body-resolution-enum.ts"
     },
     {
       "editable": false,
@@ -1536,6 +1548,10 @@
     {
       "editable": false,
       "path": "src/types/v1-lip-sync-create-body-assets.ts"
+    },
+    {
+      "editable": false,
+      "path": "src/types/v1-lip-sync-create-body-resolution-enum.ts"
     },
     {
       "editable": false,

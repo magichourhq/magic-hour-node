@@ -16,8 +16,9 @@ describe("tests client.v1.headSwap.create", () => {
               bodyFilePath: "api-assets/id/1234.png",
               headFilePath: "api-assets/id/5678.png",
             },
-            maxResolution: 512,
+            maxResolution: 123,
             name: "My Head Swap image",
+            resolution: "1k",
           })
           .asResponse(),
         client.v1.headSwap.create({
@@ -25,8 +26,9 @@ describe("tests client.v1.headSwap.create", () => {
             bodyFilePath: "api-assets/id/1234.png",
             headFilePath: "api-assets/id/5678.png",
           },
-          maxResolution: 512,
+          maxResolution: 123,
           name: "My Head Swap image",
+          resolution: "1k",
         }),
       ]);
       expect(rawResponse.status).toBe(200); // Exact status code match

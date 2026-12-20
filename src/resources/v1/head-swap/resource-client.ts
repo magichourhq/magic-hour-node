@@ -136,7 +136,7 @@ export class HeadSwapClient extends CoreResourceClient {
   /**
    * Head Swap
    *
-   * Swap a head onto a body image. Each image costs 10 credits. Output resolution depends on your subscription; you may set `max_resolution` lower than your plan maximum if desired.
+   * Swap a head onto a body image. Images start at 10 credits. Cost depends on the selected resolution.
    *
    * POST /v1/head-swap
    */

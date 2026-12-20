@@ -16,13 +16,17 @@ export type CreateRequest = {
    */
   assets: V1HeadSwapCreateBodyAssets;
   /**
-   * Constrains the larger dimension (height or width) of the output. Omit to use the maximum allowed for your plan (capped at 2048px). Values above your plan maximum are clamped down to your plan's maximum.
+   * Deprecated: use `resolution`. Still accepted as a larger-dimension cap, limited by your plan (up to 2048px). Ignored when `resolution` is provided.
    */
   maxResolution?: number | undefined;
   /**
    * Give your image a custom name for easy identification.
    */
   name?: string | undefined;
+  /**
+   * 1k and 2k require a paid account. This setting overrides `max_resolution`.
+   */
+  resolution?: ("1k" | "2k" | "640px") | undefined;
 };
 
 /**
@@ -34,6 +38,7 @@ export type External$CreateRequest = {
   assets: External$V1HeadSwapCreateBodyAssets;
   max_resolution?: number | undefined;
   name?: string | undefined;
+  resolution?: ("1k" | "2k" | "640px") | undefined;
 };
 
 /**
@@ -48,12 +53,14 @@ const SchemaIn$CreateRequest: z.ZodType<
     assets: Schemas$V1HeadSwapCreateBodyAssets.in,
     max_resolution: z.number().int().optional(),
     name: z.string().optional(),
+    resolution: z.enum(["1k", "2k", "640px"]).optional(),
   })
   .transform((obj) => {
     return zodTransform(obj, {
       assets: "assets",
       max_resolution: "maxResolution",
       name: "name",
+      resolution: "resolution",
     });
   });
 
@@ -70,12 +77,14 @@ const SchemaOut$CreateRequest: z.ZodType<
     assets: Schemas$V1HeadSwapCreateBodyAssets.out,
     maxResolution: z.number().int().optional(),
     name: z.string().optional(),
+    resolution: z.enum(["1k", "2k", "640px"]).optional(),
   })
   .transform((obj) => {
     return zodTransform(obj, {
       assets: "assets",
       maxResolution: "max_resolution",
       name: "name",
+      resolution: "resolution",
     });
   });
 

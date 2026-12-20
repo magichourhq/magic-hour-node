@@ -24,6 +24,7 @@ describe("tests client.v1.faceSwapPhoto.create", () => {
               targetFilePath: "api-assets/id/1234.png",
             },
             name: "My Face Swap image",
+            resolution: "1k",
           })
           .asResponse(),
         client.v1.faceSwapPhoto.create({
@@ -39,6 +40,7 @@ describe("tests client.v1.faceSwapPhoto.create", () => {
             targetFilePath: "api-assets/id/1234.png",
           },
           name: "My Face Swap image",
+          resolution: "1k",
         }),
       ]);
       expect(rawResponse.status).toBe(200); // Exact status code match
