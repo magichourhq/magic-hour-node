@@ -216,7 +216,7 @@ export class FaceSwapPhotoClient extends CoreResourceClient {
   /**
    * Face Swap Photo
    *
-   * Create a face swap photo. Each photo costs 10 credits. The height/width of the output image depends on your subscription. Please refer to our [pricing](https://magichour.ai/pricing) page for more details
+   * Create a face swap photo. Photos start at 10 credits. Cost depends on the selected resolution.
    *
    * POST /v1/face-swap-photo
    */

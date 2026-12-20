@@ -25,9 +25,7 @@ export type V1AiImageUpscalerCreateBody = {
    */
   name?: string | undefined;
   /**
-   * How much to scale the image. Must be either 2 or 4.
-   *
-   * Note: 4x upscale is only available on Creator, Pro, or Business tier.
+   * Set the scale factor to 2 or 4. On Free, use 2 unless you've bought a qualifying credit pack or completed an Auto Reload. Either purchase unlocks 4x upscaling. Creator, Pro, and Business support both scale factors.
    */
   scaleFactor: number;
   /**

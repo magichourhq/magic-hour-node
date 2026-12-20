@@ -31,13 +31,17 @@ export type CreateRequest = {
    */
   height?: number | null | undefined;
   /**
-   * Defines the maximum FPS (frames per second) for the output video. If the input video's FPS is lower than this limit, the output video will retain the input FPS. This is useful for reducing unnecessary frame usage in scenarios where high FPS is not required.
+   * Caps the output frame rate. This does not change the price.
    */
   maxFpsLimit?: number | undefined;
   /**
    * Give your video a custom name for easy identification.
    */
   name?: string | undefined;
+  /**
+   * Defaults to 480p. 720p and higher require a paid account. Each started second is billed at the selected resolution. The source video limits output resolution.
+   */
+  resolution?: ("1080p" | "480p" | "4k" | "720p") | undefined;
   /**
    * Start time of your clip (seconds). Must be ≥ 0.
    */
@@ -65,6 +69,7 @@ export type External$CreateRequest = {
   height?: number | null | undefined;
   max_fps_limit?: number | undefined;
   name?: string | undefined;
+  resolution?: ("1080p" | "480p" | "4k" | "720p") | undefined;
   start_seconds: number;
   style?: External$V1LipSyncCreateBodyStyle | undefined;
   width?: number | null | undefined;
@@ -84,6 +89,7 @@ const SchemaIn$CreateRequest: z.ZodType<
     height: z.number().int().nullable().optional(),
     max_fps_limit: z.number().optional(),
     name: z.string().optional(),
+    resolution: z.enum(["1080p", "480p", "4k", "720p"]).optional(),
     start_seconds: z.number(),
     style: Schemas$V1LipSyncCreateBodyStyle.in.optional(),
     width: z.number().int().nullable().optional(),
@@ -95,6 +101,7 @@ const SchemaIn$CreateRequest: z.ZodType<
       height: "height",
       max_fps_limit: "maxFpsLimit",
       name: "name",
+      resolution: "resolution",
       start_seconds: "startSeconds",
       style: "style",
       width: "width",
@@ -116,6 +123,7 @@ const SchemaOut$CreateRequest: z.ZodType<
     height: z.number().int().nullable().optional(),
     maxFpsLimit: z.number().optional(),
     name: z.string().optional(),
+    resolution: z.enum(["1080p", "480p", "4k", "720p"]).optional(),
     startSeconds: z.number(),
     style: Schemas$V1LipSyncCreateBodyStyle.out.optional(),
     width: z.number().int().nullable().optional(),
@@ -127,6 +135,7 @@ const SchemaOut$CreateRequest: z.ZodType<
       height: "height",
       maxFpsLimit: "max_fps_limit",
       name: "name",
+      resolution: "resolution",
       startSeconds: "start_seconds",
       style: "style",
       width: "width",

@@ -24,7 +24,7 @@ export type V1AiVideoTranslatorCreateBody = {
    */
   name?: string | undefined;
   /**
-   * Output video resolution. Defaults to 480p. 720p and 1080p require a paid plan.
+   * Output video resolution. Defaults to 480p. 720p and 1080p require a paid account.
    */
   resolution?: ("1080p" | "480p" | "720p") | undefined;
   /**

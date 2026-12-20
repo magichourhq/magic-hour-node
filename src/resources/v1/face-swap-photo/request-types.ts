@@ -19,6 +19,10 @@ export type CreateRequest = {
    * Give your image a custom name for easy identification.
    */
   name?: string | undefined;
+  /**
+   * 1k and higher require a paid account. Omit this field to keep the default resolution limit and flat rate.
+   */
+  resolution?: ("1k" | "2k" | "4k" | "640px") | undefined;
 };
 
 /**
@@ -29,6 +33,7 @@ export type CreateRequest = {
 export type External$CreateRequest = {
   assets: External$V1FaceSwapPhotoCreateBodyAssets;
   name?: string | undefined;
+  resolution?: ("1k" | "2k" | "4k" | "640px") | undefined;
 };
 
 /**
@@ -42,11 +47,13 @@ const SchemaIn$CreateRequest: z.ZodType<
   .object({
     assets: Schemas$V1FaceSwapPhotoCreateBodyAssets.in,
     name: z.string().optional(),
+    resolution: z.enum(["1k", "2k", "4k", "640px"]).optional(),
   })
   .transform((obj) => {
     return zodTransform(obj, {
       assets: "assets",
       name: "name",
+      resolution: "resolution",
     });
   });
 
@@ -62,11 +69,13 @@ const SchemaOut$CreateRequest: z.ZodType<
   .object({
     assets: Schemas$V1FaceSwapPhotoCreateBodyAssets.out,
     name: z.string().optional(),
+    resolution: z.enum(["1k", "2k", "4k", "640px"]).optional(),
   })
   .transform((obj) => {
     return zodTransform(obj, {
       assets: "assets",
       name: "name",
+      resolution: "resolution",
     });
   });
 

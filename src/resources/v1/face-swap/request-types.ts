@@ -35,6 +35,10 @@ export type CreateRequest = {
    */
   name?: string | undefined;
   /**
+   * Defaults to 480p. 720p and higher require a paid account. Each started second is billed at the selected resolution. The source video limits output resolution.
+   */
+  resolution?: ("1080p" | "480p" | "4k" | "720p") | undefined;
+  /**
    * Start time of your clip (seconds). Must be ≥ 0.
    */
   startSeconds: number;
@@ -60,6 +64,7 @@ export type External$CreateRequest = {
   end_seconds: number;
   height?: number | null | undefined;
   name?: string | undefined;
+  resolution?: ("1080p" | "480p" | "4k" | "720p") | undefined;
   start_seconds: number;
   style?: External$V1FaceSwapCreateBodyStyle | undefined;
   width?: number | null | undefined;
@@ -78,6 +83,7 @@ const SchemaIn$CreateRequest: z.ZodType<
     end_seconds: z.number(),
     height: z.number().int().nullable().optional(),
     name: z.string().optional(),
+    resolution: z.enum(["1080p", "480p", "4k", "720p"]).optional(),
     start_seconds: z.number(),
     style: Schemas$V1FaceSwapCreateBodyStyle.in.optional(),
     width: z.number().int().nullable().optional(),
@@ -88,6 +94,7 @@ const SchemaIn$CreateRequest: z.ZodType<
       end_seconds: "endSeconds",
       height: "height",
       name: "name",
+      resolution: "resolution",
       start_seconds: "startSeconds",
       style: "style",
       width: "width",
@@ -108,6 +115,7 @@ const SchemaOut$CreateRequest: z.ZodType<
     endSeconds: z.number(),
     height: z.number().int().nullable().optional(),
     name: z.string().optional(),
+    resolution: z.enum(["1080p", "480p", "4k", "720p"]).optional(),
     startSeconds: z.number(),
     style: Schemas$V1FaceSwapCreateBodyStyle.out.optional(),
     width: z.number().int().nullable().optional(),
@@ -118,6 +126,7 @@ const SchemaOut$CreateRequest: z.ZodType<
       endSeconds: "end_seconds",
       height: "height",
       name: "name",
+      resolution: "resolution",
       startSeconds: "start_seconds",
       style: "style",
       width: "width",
