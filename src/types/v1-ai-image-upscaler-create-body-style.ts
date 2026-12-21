@@ -1,5 +1,6 @@
-import { zodTransform } from "magic-hour/core";
 import * as z from "zod";
+
+import { zodTransform } from "magic-hour/core";
 
 /**
  * Style settings for the upscale. Use `mode` (`"preserve"`, `"balanced"`, or `"creative"`). Defaults to `"balanced"`.

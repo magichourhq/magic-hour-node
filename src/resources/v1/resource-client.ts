@@ -3,7 +3,6 @@ import {
   CoreResourceClient,
   ResourceClientOptions,
 } from "magic-hour/core";
-
 import { AccountClient } from "magic-hour/resources/v1/account";
 import { AiClothesChangerClient } from "magic-hour/resources/v1/ai-clothes-changer";
 import { AiFaceEditorClient } from "magic-hour/resources/v1/ai-face-editor";

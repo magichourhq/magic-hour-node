@@ -1,3 +1,4 @@
+import { types } from "magic-hour";
 import {
   ApiPromise,
   CoreClient,
@@ -5,8 +6,6 @@ import {
   RequestOptions,
   ResourceClientOptions,
 } from "magic-hour/core";
-
-import { types } from "magic-hour";
 import { downloadFiles } from "magic-hour/helpers/download";
 import { DownloadError } from "magic-hour/helpers/download-error";
 import {

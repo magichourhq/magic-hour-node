@@ -1,3 +1,5 @@
+import * as z from "zod";
+
 import {
   ApiPromise,
   CoreClient,
@@ -6,8 +8,6 @@ import {
   ResourceClientOptions,
   encodeQueryParam,
 } from "magic-hour/core";
-import * as z from "zod";
-
 import * as requests from "magic-hour/resources/v1/estimate/image/request-types";
 import * as types from "magic-hour/types";
 import { Schemas$V1EstimateImageListResponse } from "magic-hour/types/v1-estimate-image-list-response";

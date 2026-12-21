@@ -5,7 +5,6 @@ import {
   RequestOptions,
   ResourceClientOptions,
 } from "magic-hour/core";
-
 import { GenerateOptions } from "magic-hour/helpers/generate-type";
 import { getLogger } from "magic-hour/logger";
 import * as requests from "magic-hour/resources/v1/ai-music-generator/request-types";

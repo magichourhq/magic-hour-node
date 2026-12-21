@@ -5,7 +5,6 @@ import {
   RequestOptions,
   ResourceClientOptions,
 } from "magic-hour/core";
-
 import {
   GenerateOptions,
   GenerateRequestType,

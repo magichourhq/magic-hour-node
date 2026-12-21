@@ -121,7 +121,7 @@ export class CoreClient {
 
   private encodeBodyByContentType(
     cfg: RequestConfig,
-    reqInit: RequestInit
+    reqInit: RequestInit,
   ): RequestInit {
     const contentTypeOverride =
       cfg.opts?.additionalHeaders?.["content-type"] ??
@@ -141,8 +141,9 @@ export class CoreClient {
 
       if (RUNTIME.type === "node") {
         // explicitly set boundary
-        headers["content-type"] =
-          `${MULTIPART_FORM}; boundary=${form.getBoundary()}`;
+        headers[
+          "content-type"
+        ] = `${MULTIPART_FORM}; boundary=${form.getBoundary()}`;
       } else {
         // the browser should automatically set the content type
         delete headers["content-type"];
@@ -153,7 +154,7 @@ export class CoreClient {
     } else if (contentType === URL_FORM) {
       if (typeof cfg.body !== "object") {
         throw new TypeError(
-          "x-www-form-urlencoded data must be an object at the top level"
+          "x-www-form-urlencoded data must be an object at the top level",
         );
       }
 

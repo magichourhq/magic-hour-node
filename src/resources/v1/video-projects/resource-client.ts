@@ -1,3 +1,6 @@
+import * as z from "zod";
+
+import { types } from "magic-hour";
 import {
   ApiPromise,
   CoreClient,
@@ -6,9 +9,6 @@ import {
   ResourceClientOptions,
   encodeQueryParam,
 } from "magic-hour/core";
-import * as z from "zod";
-
-import { types } from "magic-hour";
 import { downloadFiles } from "magic-hour/helpers/download";
 import { DownloadError } from "magic-hour/helpers/download-error";
 import { GenerateOptions } from "magic-hour/helpers/generate-type";

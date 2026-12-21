@@ -1,13 +1,13 @@
 import * as fs from "fs";
+import * as path from "path";
+import { Readable } from "stream";
+
 import {
   CoreClient,
   CoreResourceClient,
   RUNTIME,
   ResourceClientOptions,
 } from "magic-hour/core";
-import * as path from "path";
-import { Readable } from "stream";
-
 import { getLogger } from "magic-hour/logger";
 import { UploadUrlsClient } from "magic-hour/resources/v1/files/upload-urls";
 

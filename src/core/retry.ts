@@ -68,7 +68,7 @@ export class RetryConfig {
     return (
       attempt <= this.maxRetries &&
       this.statusCodes.some((retryCode) =>
-        this.matchesCode({ statusCode, retryCode })
+        this.matchesCode({ statusCode, retryCode }),
       )
     );
   }

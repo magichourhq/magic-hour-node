@@ -3,7 +3,6 @@ import {
   CoreResourceClient,
   ResourceClientOptions,
 } from "magic-hour/core";
-
 import { AudioClient } from "magic-hour/resources/v1/estimate/audio";
 import { ImageClient } from "magic-hour/resources/v1/estimate/image";
 import { VideoClient } from "magic-hour/resources/v1/estimate/video";
