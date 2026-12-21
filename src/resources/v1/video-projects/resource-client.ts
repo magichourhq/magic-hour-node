@@ -158,7 +158,7 @@ export class VideoProjectsClient extends CoreResourceClient {
   /**
    * Delete video
    *
-   * Permanently delete the rendered video. This action is not reversible, please be sure before deleting.
+   * Delete the video project. This can’t be undone. A 204 confirms project deletion only. For completed projects, Magic Hour also attempts to remove output files.
    *
    * DELETE /v1/video-projects/{id}
    */

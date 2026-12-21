@@ -171,7 +171,7 @@ export type CreateRequest = {
    */
   references?: V1TextToVideoCreateBodyReferencesItem[] | undefined;
   /**
-   * If you omit the resolution and legacy quality settings, the API uses `720p` or the model's fallback. On Free before a qualifying credit pack purchase or successful Auto Reload, omitting `model` or setting it to `default` uses `480p` instead.
+   * If you omit the resolution and legacy quality settings, the API uses `720p` for models that support it and the lowest supported resolution for other models. On Free before a qualifying credit pack purchase or successful Auto Reload, omitting `model` or setting it to `default` uses `480p` instead.
    * If you select a model, specify a resolution your account and model support, such as `480p` for `ltx-2.5`.
    *
    * * **`gemini-omni-1.2`**: Supports 360p, 720p, 1080p, 4k.
