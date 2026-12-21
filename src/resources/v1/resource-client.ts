@@ -2,7 +2,7 @@ import {
   CoreClient,
   CoreResourceClient,
   ResourceClientOptions,
-} from "make-api-request-js";
+} from "magic-hour/core";
 
 import { AccountClient } from "magic-hour/resources/v1/account";
 import { AiClothesChangerClient } from "magic-hour/resources/v1/ai-clothes-changer";

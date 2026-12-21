@@ -4,7 +4,7 @@ import {
   CoreResourceClient,
   RUNTIME,
   ResourceClientOptions,
-} from "make-api-request-js";
+} from "magic-hour/core";
 import * as path from "path";
 import { Readable } from "stream";
 

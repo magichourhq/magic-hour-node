@@ -4,7 +4,7 @@ import {
   CoreResourceClient,
   RequestOptions,
   ResourceClientOptions,
-} from "make-api-request-js";
+} from "magic-hour/core";
 
 import { types } from "magic-hour";
 import * as requests from "magic-hour/resources/v1/files/upload-urls/request-types";

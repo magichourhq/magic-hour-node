@@ -4,7 +4,7 @@ import {
   CoreResourceClient,
   RequestOptions,
   ResourceClientOptions,
-} from "make-api-request-js";
+} from "magic-hour/core";
 
 import { GenerateOptions } from "magic-hour/helpers/generate-type";
 import { getLogger } from "magic-hour/logger";

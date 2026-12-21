@@ -2,7 +2,7 @@ import {
   CoreClient,
   CoreResourceClient,
   ResourceClientOptions,
-} from "make-api-request-js";
+} from "magic-hour/core";
 
 import { AudioClient } from "magic-hour/resources/v1/estimate/audio";
 import { ImageClient } from "magic-hour/resources/v1/estimate/image";

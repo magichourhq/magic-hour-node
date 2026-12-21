@@ -2,7 +2,7 @@ import {
   AuthBearer,
   CoreClient,
   ResourceClientOptions,
-} from "make-api-request-js";
+} from "magic-hour/core";
 
 import { Environment } from "magic-hour/environment";
 import { V1Client } from "magic-hour/resources/v1";

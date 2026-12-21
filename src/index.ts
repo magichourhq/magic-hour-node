@@ -5,7 +5,7 @@ export {
   RequestOptions,
   UploadFile,
   isUploadFile,
-} from "make-api-request-js";
+} from "magic-hour/core";
 
 export { Client, Client as default } from "magic-hour/client";
 export { Environment } from "magic-hour/environment";

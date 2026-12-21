@@ -5,7 +5,7 @@ import {
   RequestOptions,
   ResourceClientOptions,
   encodeQueryParam,
-} from "make-api-request-js";
+} from "magic-hour/core";
 import * as z from "zod";
 
 import * as requests from "magic-hour/resources/v1/estimate/image/request-types";

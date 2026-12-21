@@ -5,7 +5,7 @@ import {
   RequestOptions,
   ResourceClientOptions,
   encodeQueryParam,
-} from "make-api-request-js";
+} from "magic-hour/core";
 import * as z from "zod";
 
 import { types } from "magic-hour";

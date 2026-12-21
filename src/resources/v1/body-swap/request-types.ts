@@ -1,4 +1,4 @@
-import { zodTransform } from "make-api-request-js";
+import { zodTransform } from "magic-hour/core";
 import * as z from "zod";
 
 import {
