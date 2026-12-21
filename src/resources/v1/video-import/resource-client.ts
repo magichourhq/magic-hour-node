@@ -4,8 +4,7 @@ import {
   CoreResourceClient,
   RequestOptions,
   ResourceClientOptions,
-} from "make-api-request-js";
-
+} from "magic-hour/core";
 import * as requests from "magic-hour/resources/v1/video-import/request-types";
 import * as types from "magic-hour/types";
 import { Schemas$V1VideoImportCreateBody } from "magic-hour/types/v1-video-import-create-body";

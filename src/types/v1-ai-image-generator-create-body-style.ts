@@ -1,5 +1,6 @@
-import { zodTransform } from "make-api-request-js";
 import * as z from "zod";
+
+import { zodTransform } from "magic-hour/core";
 
 /**
  * The art style to use for image generation.

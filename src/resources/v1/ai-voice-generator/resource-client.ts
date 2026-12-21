@@ -4,8 +4,7 @@ import {
   CoreResourceClient,
   RequestOptions,
   ResourceClientOptions,
-} from "make-api-request-js";
-
+} from "magic-hour/core";
 import {
   GenerateOptions,
   GenerateRequestType,

@@ -1,3 +1,4 @@
+export { Client, Client as default } from "magic-hour/client";
 export {
   ApiError,
   ApiResponse,
@@ -5,9 +6,7 @@ export {
   RequestOptions,
   UploadFile,
   isUploadFile,
-} from "make-api-request-js";
-
-export { Client, Client as default } from "magic-hour/client";
+} from "magic-hour/core";
 export { Environment } from "magic-hour/environment";
 export * as webhooks from "magic-hour/helpers/webhook";
 export * as resources from "magic-hour/resources";

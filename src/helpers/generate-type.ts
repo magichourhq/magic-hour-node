@@ -1,4 +1,4 @@
-import { RequestOptions } from "make-api-request-js";
+import { RequestOptions } from "magic-hour/core";
 
 /**
  * Options for the `generate` method.

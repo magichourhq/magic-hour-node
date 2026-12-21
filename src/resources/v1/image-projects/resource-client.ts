@@ -1,12 +1,11 @@
+import { types } from "magic-hour";
 import {
   ApiPromise,
   CoreClient,
   CoreResourceClient,
   RequestOptions,
   ResourceClientOptions,
-} from "make-api-request-js";
-
-import { types } from "magic-hour";
+} from "magic-hour/core";
 import { downloadFiles } from "magic-hour/helpers/download";
 import { DownloadError } from "magic-hour/helpers/download-error";
 import { GenerateOptions } from "magic-hour/helpers/generate-type";

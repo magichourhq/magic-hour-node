@@ -1,3 +1,5 @@
+import * as z from "zod";
+
 import {
   ApiPromise,
   CoreClient,
@@ -5,9 +7,7 @@ import {
   RequestOptions,
   ResourceClientOptions,
   encodeQueryParam,
-} from "make-api-request-js";
-import * as z from "zod";
-
+} from "magic-hour/core";
 import * as requests from "magic-hour/resources/v1/estimate/audio/request-types";
 import * as types from "magic-hour/types";
 import { Schemas$V1EstimateAudioListResponse } from "magic-hour/types/v1-estimate-audio-list-response";

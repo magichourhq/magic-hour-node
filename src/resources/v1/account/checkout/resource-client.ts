@@ -4,8 +4,7 @@ import {
   CoreResourceClient,
   RequestOptions,
   ResourceClientOptions,
-} from "make-api-request-js";
-
+} from "magic-hour/core";
 import * as requests from "magic-hour/resources/v1/account/checkout/request-types";
 import * as types from "magic-hour/types";
 import { Schemas$V1AccountCheckoutCreateBody } from "magic-hour/types/v1-account-checkout-create-body";

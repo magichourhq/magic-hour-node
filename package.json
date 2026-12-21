@@ -11,6 +11,10 @@
     "./types": {
       "types": "./dist/types/index.d.ts",
       "default": "./dist/types/index.js"
+    },
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "default": "./dist/core/index.js"
     }
   },
   "files": [
@@ -26,8 +30,13 @@
   },
   "dependencies": {
     "@types/node-fetch": "2.6.9",
-    "make-api-request-js": "^0.2.1",
-    "node-fetch": "^2.7.0"
+    "form-data": "^4.0.0",
+    "form-urlencoded": "^6.1.5",
+    "js-base64": "^3.7.7",
+    "jsonpointer": "^5.0.1",
+    "node-fetch": "^2.7.0",
+    "qs": "^6.12.1",
+    "zod": "^3.23.8"
   },
   "devDependencies": {
     "@biomejs/biome": "2.2.0",

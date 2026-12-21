@@ -1,6 +1,6 @@
-import { zodRequiredAny, zodTransform } from "make-api-request-js";
 import * as z from "zod";
 
+import { zodRequiredAny, zodTransform } from "magic-hour/core";
 import {
   External$V1AiUgcAdCreateBodyAssets,
   Schemas$V1AiUgcAdCreateBodyAssets,

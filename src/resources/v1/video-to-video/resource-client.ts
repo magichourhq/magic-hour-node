@@ -1,12 +1,11 @@
+import { types } from "magic-hour";
 import {
   ApiPromise,
   CoreClient,
   CoreResourceClient,
   RequestOptions,
   ResourceClientOptions,
-} from "make-api-request-js";
-
-import { types } from "magic-hour";
+} from "magic-hour/core";
 import {
   GenerateOptions,
   GenerateRequestType,

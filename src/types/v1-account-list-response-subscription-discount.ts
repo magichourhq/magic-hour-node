@@ -1,5 +1,6 @@
-import { zodTransform } from "make-api-request-js";
 import * as z from "zod";
+
+import { zodTransform } from "magic-hour/core";
 
 /**
  * Discount applied to the subscription. `null` if no discount is applied.

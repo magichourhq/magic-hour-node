@@ -1,5 +1,6 @@
-import { zodTransform } from "make-api-request-js";
 import * as z from "zod";
+
+import { zodTransform } from "magic-hour/core";
 
 /**
  * Attributes used to dictate the style of the output

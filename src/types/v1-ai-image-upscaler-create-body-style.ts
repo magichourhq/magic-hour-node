@@ -1,5 +1,6 @@
-import { zodTransform } from "make-api-request-js";
 import * as z from "zod";
+
+import { zodTransform } from "magic-hour/core";
 
 /**
  * Style settings for the upscale. Use `mode` (`"preserve"`, `"balanced"`, or `"creative"`). Defaults to `"balanced"`.
