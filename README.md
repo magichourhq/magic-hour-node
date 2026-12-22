@@ -22,7 +22,7 @@ npm install magic-hour
 import { Client } from "magic-hour";
 // generate your API Key at https://magichour.ai/developer
 const client = new Client({ token: process.env["API_TOKEN"]!! });
-const res = await client.v1.faceSwapPhoto.generate(
+const response = await client.v1.faceSwapPhoto.generate(
   {
     assets: {
       faceSwapMode: "all-faces",
@@ -40,7 +40,7 @@ const res = await client.v1.faceSwapPhoto.generate(
 
 console.log(`Project ID: ${response.id}`);
 console.log(`Status: ${response.status}`);
-console.log(`Downloaded files: ${response.downloaded_paths}`);
+console.log(`Downloaded files: ${response.downloadedPaths}`);
 ```
 
 ## Client Functions
