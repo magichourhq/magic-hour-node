@@ -40,9 +40,10 @@ const res = await client.v1.animation.generate(
     endSeconds: 5.0,
     fps: 12.0,
     height: 512,
-    name: "Animation video",
+    name: "My Animation video",
     style: {
       artStyle: "Painterly Illustration",
+      artStyleCustom: "Watercolor painting with soft pastel colors",
       cameraEffect: "Simple Zoom In",
       prompt: "Cyberpunk city",
       promptType: "custom",

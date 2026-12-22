@@ -33,6 +33,10 @@ export type ListRequest = {
    */
   hasVideoReference?: boolean | undefined;
   /**
+   * The `style.mode` of the create request. Used by `character-replace`. Defaults to `replace`.
+   */
+  mode?: ("animate" | "replace") | undefined;
+  /**
    * The `model` of the create request. Used by `image-to-video`, `text-to-video`, `ai-ugc-ad`, `ai-video-editor`, `character-replace`. `image-to-video` and `text-to-video` default to `default`, the model the create request picks for your plan, resolution and duration. For `ai-video-editor`, omit the model or pass `default` to price the plan default.
    */
   model?: string | undefined;
@@ -66,6 +70,7 @@ export type External$ListRequest = {
     | "text-to-video";
   audio?: boolean | undefined;
   has_video_reference?: boolean | undefined;
+  mode?: ("animate" | "replace") | undefined;
   model?: string | undefined;
   resolution?: string | undefined;
   start_seconds?: number | undefined;
@@ -95,6 +100,7 @@ const SchemaIn$ListRequest: z.ZodType<
     ]),
     audio: z.boolean().optional(),
     has_video_reference: z.boolean().optional(),
+    mode: z.enum(["animate", "replace"]).optional(),
     model: z.string().optional(),
     resolution: z.string().optional(),
     start_seconds: z.number().optional(),
@@ -105,6 +111,7 @@ const SchemaIn$ListRequest: z.ZodType<
       tool: "tool",
       audio: "audio",
       has_video_reference: "hasVideoReference",
+      mode: "mode",
       model: "model",
       resolution: "resolution",
       start_seconds: "startSeconds",
@@ -136,6 +143,7 @@ const SchemaOut$ListRequest: z.ZodType<
     ]),
     audio: z.boolean().optional(),
     hasVideoReference: z.boolean().optional(),
+    mode: z.enum(["animate", "replace"]).optional(),
     model: z.string().optional(),
     resolution: z.string().optional(),
     startSeconds: z.number().optional(),
@@ -146,6 +154,7 @@ const SchemaOut$ListRequest: z.ZodType<
       tool: "tool",
       audio: "audio",
       hasVideoReference: "has_video_reference",
+      mode: "mode",
       model: "model",
       resolution: "resolution",
       startSeconds: "start_seconds",

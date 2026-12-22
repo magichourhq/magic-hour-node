@@ -33,8 +33,10 @@ const client = new Client({ token: process.env["API_TOKEN"]!! });
 const res = await client.v1.imageToVideo.generate(
   {
     assets: { imageFilePath: "/path/to/1234.png" },
+    audio: true,
     endSeconds: 5.0,
-    name: "Image To Video video",
+    model: "ltx-2.5",
+    name: "My Image to Video video",
     resolution: "480p",
   },
   {

@@ -37,7 +37,7 @@ const res = await client.v1.audioToVideo.generate(
       imageFilePath: "/path/to/1234.png",
     },
     endSeconds: 5.0,
-    name: "Audio To Video video",
+    name: "My Audio to Video video",
     resolution: "480p",
     startSeconds: 0.0,
   },

@@ -37,7 +37,8 @@ const res = await client.v1.aiTalkingPhoto.generate(
       imageFilePath: "/path/to/1234.png",
     },
     endSeconds: 5.0,
-    name: "Talking Photo image",
+    name: "My Talking Photo video",
+    resolution: "480p",
     startSeconds: 0.0,
   },
   {

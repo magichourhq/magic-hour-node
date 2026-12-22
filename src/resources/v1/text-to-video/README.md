@@ -33,8 +33,10 @@ const client = new Client({ token: process.env["API_TOKEN"]!! });
 const res = await client.v1.textToVideo.generate(
   {
     aspectRatio: "16:9",
+    audio: true,
     endSeconds: 5.0,
-    name: "Text To Video video",
+    model: "ltx-2.5",
+    name: "My Text to Video video",
     resolution: "480p",
     style: { prompt: "a dog running" },
   },

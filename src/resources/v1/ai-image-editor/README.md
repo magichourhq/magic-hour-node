@@ -32,8 +32,12 @@ import { Client } from "magic-hour";
 const client = new Client({ token: process.env["API_TOKEN"]!! });
 const res = await client.v1.aiImageEditor.generate(
   {
+    aspectRatio: "1:1",
     assets: { imageFilePaths: ["/path/to/1234.png", "/path/to/1235.png"] },
-    name: "Ai Image Editor image",
+    imageCount: 1.0,
+    model: "flux-2-klein",
+    name: "My AI Image Editor image",
+    resolution: "640px",
     style: { prompt: "Give me sunglasses" },
   },
   {

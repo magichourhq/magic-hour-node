@@ -32,7 +32,8 @@ import { Client } from "magic-hour";
 const client = new Client({ token: process.env["API_TOKEN"]!! });
 const res = await client.v1.aiGifGenerator.generate(
   {
-    name: "Ai Gif gif",
+    name: "My AI GIF gif",
+    outputFormat: "gif",
     style: { prompt: "Cute dancing cat, pixel art" },
   },
   {

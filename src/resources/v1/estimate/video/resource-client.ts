@@ -71,6 +71,12 @@ export class VideoClient extends CoreResourceClient {
           explode: true,
         }),
         encodeQueryParam({
+          name: "mode",
+          value: z.enum(["animate", "replace"]).optional().parse(request.mode),
+          style: "form",
+          explode: true,
+        }),
+        encodeQueryParam({
           name: "model",
           value: z.string().optional().parse(request.model),
           style: "form",

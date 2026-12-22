@@ -136,6 +136,7 @@ export { V1EstimateAudioListResponse } from "./v1-estimate-audio-list-response";
 export { V1EstimateAudioListToolEnum } from "./v1-estimate-audio-list-tool-enum";
 export { V1EstimateImageListResponse } from "./v1-estimate-image-list-response";
 export { V1EstimateImageListToolEnum } from "./v1-estimate-image-list-tool-enum";
+export { V1EstimateVideoListModeEnum } from "./v1-estimate-video-list-mode-enum";
 export { V1EstimateVideoListResponse } from "./v1-estimate-video-list-response";
 export { V1EstimateVideoListToolEnum } from "./v1-estimate-video-list-tool-enum";
 export { V1FaceDetectionCreateBody } from "./v1-face-detection-create-body";
