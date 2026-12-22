@@ -34,7 +34,9 @@ const res = await client.v1.aiVideoEditor.generate(
   {
     assets: { videoFilePath: "/path/to/1234.mp4" },
     endSeconds: 5.0,
+    model: "ltx-2.5",
     name: "My Video Editor video",
+    resolution: "480p",
     startSeconds: 0.0,
     style: { prompt: "Change the car color to blue" },
   },

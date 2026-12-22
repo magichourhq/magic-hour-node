@@ -36,7 +36,7 @@ const res = await client.v1.imageBackgroundRemover.generate(
       backgroundImageFilePath: "/path/to/1234.png",
       imageFilePath: "/path/to/1234.png",
     },
-    name: "Background Remover image",
+    name: "My Background Remover image",
   },
   {
     waitForCompletion: true,

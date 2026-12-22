@@ -33,9 +33,9 @@ const client = new Client({ token: process.env["API_TOKEN"]!! });
 const res = await client.v1.aiImageUpscaler.generate(
   {
     assets: { imageFilePath: "/path/to/1234.png" },
-    name: "Image Upscaler image",
+    name: "My Image Upscaler image",
     scaleFactor: 2.0,
-    style: { mode: "balanced" },
+    style: { mode: "preserve" },
   },
   {
     waitForCompletion: true,

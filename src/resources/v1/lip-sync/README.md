@@ -39,7 +39,8 @@ const res = await client.v1.lipSync.generate(
     },
     endSeconds: 5.0,
     maxFpsLimit: 12.0,
-    name: "Lip Sync video",
+    name: "My Lip Sync video",
+    resolution: "480p",
     startSeconds: 0.0,
   },
   {

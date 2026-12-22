@@ -33,8 +33,8 @@ const client = new Client({ token: process.env["API_TOKEN"]!! });
 const res = await client.v1.bodySwap.generate(
   {
     assets: {
-      personFilePath: "/path/to/person.png",
-      sceneFilePath: "/path/to/scene.png",
+      personFilePath: "/path/to/1234.png",
+      sceneFilePath: "/path/to/5678.png",
     },
     name: "My Body Swap image",
     resolution: "640px",

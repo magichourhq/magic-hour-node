@@ -34,8 +34,8 @@ const res = await client.v1.aiImageGenerator.generate(
   {
     aspectRatio: "1:1",
     imageCount: 1,
-    model: "default",
-    name: "My Ai Image image",
+    model: "z-image-turbo",
+    name: "My AI Image image",
     resolution: "640px",
     style: { prompt: "Cool image", tool: "ai-anime-generator" },
   },

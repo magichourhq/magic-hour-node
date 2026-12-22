@@ -34,16 +34,19 @@ const res = await client.v1.videoToVideo.generate(
   {
     assets: { videoFilePath: "/path/to/1234.mp4", videoSource: "file" },
     endSeconds: 5.0,
+    fps: 30.0,
     fpsResolution: "HALF",
-    name: "Video To Video video",
+    height: 704,
+    name: "My Video to Video video",
     startSeconds: 0.0,
     style: {
       artStyle: "3D Render",
       model: "default",
-      prompt: "string",
+      prompt: "A cinematic scene with warm lighting",
       promptType: "default",
       version: "default",
     },
+    width: 1024,
   },
   {
     waitForCompletion: true,

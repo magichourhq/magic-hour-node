@@ -34,10 +34,10 @@ const res = await client.v1.aiClothesChanger.generate(
   {
     assets: {
       garmentFilePath: "/path/to/outfit.png",
-      garmentType: "upper_body",
+      garmentType: "entire_outfit",
       personFilePath: "/path/to/model.png",
     },
-    name: "Clothes Changer image",
+    name: "My Clothes Changer image",
   },
   {
     waitForCompletion: true,

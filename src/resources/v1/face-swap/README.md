@@ -34,12 +34,13 @@ const res = await client.v1.faceSwap.generate(
   {
     assets: {
       faceSwapMode: "all-faces",
-      imageFilePath: "image/id/1234.png",
+      imageFilePath: "/path/to/1234.png",
       videoFilePath: "/path/to/1234.mp4",
       videoSource: "file",
     },
     endSeconds: 5.0,
-    name: "Face Swap video",
+    name: "My Face Swap video",
+    resolution: "480p",
     startSeconds: 0.0,
     style: { version: "default" },
   },

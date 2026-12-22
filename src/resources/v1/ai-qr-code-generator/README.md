@@ -33,7 +33,7 @@ const client = new Client({ token: process.env["API_TOKEN"]!! });
 const res = await client.v1.aiQrCodeGenerator.generate(
   {
     content: "https://magichour.ai",
-    name: "Qr Code image",
+    name: "My QR Code image",
     style: { artStyle: "Watercolor" },
   },
   {

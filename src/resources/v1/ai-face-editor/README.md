@@ -33,7 +33,7 @@ const client = new Client({ token: process.env["API_TOKEN"]!! });
 const res = await client.v1.aiFaceEditor.generate(
   {
     assets: { imageFilePath: "/path/to/1234.png" },
-    name: "Face Editor image",
+    name: "My Face Editor image",
     style: {
       enhanceFace: false,
       eyeGazeHorizontal: 0.0,

@@ -33,7 +33,7 @@ const client = new Client({ token: process.env["API_TOKEN"]!! });
 const res = await client.v1.photoColorizer.generate(
   {
     assets: { imageFilePath: "/path/to/1234.png" },
-    name: "Photo Colorizer image",
+    name: "My Photo Colorizer image",
   },
   {
     waitForCompletion: true,

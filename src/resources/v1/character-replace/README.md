@@ -37,6 +37,7 @@ const res = await client.v1.characterReplace.generate(
       videoFilePath: "/path/to/1234.mp4",
     },
     endSeconds: 5.0,
+    model: "wan-animate",
     name: "My Character Replace video",
     resolution: "480p",
     startSeconds: 0.0,
