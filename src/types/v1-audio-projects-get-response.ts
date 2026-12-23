@@ -26,6 +26,10 @@ export type V1AudioProjectsGetResponse = {
   creditsCharged: number;
   downloads: V1AudioProjectsGetResponseDownloadsItem[];
   /**
+   * Measured duration in seconds of the completed audio. Omitted when no measurement is available.
+   */
+  durationSeconds?: number | undefined;
+  /**
    * Whether this resource is active. If false, it is deleted.
    */
   enabled: boolean;
@@ -69,6 +73,7 @@ export type External$V1AudioProjectsGetResponse = {
   created_at: string;
   credits_charged: number;
   downloads: External$V1AudioProjectsGetResponseDownloadsItem[];
+  duration_seconds?: number | undefined;
   enabled: boolean;
   error: External$V1AudioProjectsGetResponseError | null;
   id: string;
@@ -89,6 +94,7 @@ const SchemaIn$V1AudioProjectsGetResponse: z.ZodType<
     created_at: z.string(),
     credits_charged: z.number().int(),
     downloads: z.array(Schemas$V1AudioProjectsGetResponseDownloadsItem.in),
+    duration_seconds: z.number().optional(),
     enabled: z.boolean(),
     error: Schemas$V1AudioProjectsGetResponseError.in.nullable(),
     id: z.string(),
@@ -108,6 +114,7 @@ const SchemaIn$V1AudioProjectsGetResponse: z.ZodType<
       created_at: "createdAt",
       credits_charged: "creditsCharged",
       downloads: "downloads",
+      duration_seconds: "durationSeconds",
       enabled: "enabled",
       error: "error",
       id: "id",
@@ -130,6 +137,7 @@ const SchemaOut$V1AudioProjectsGetResponse: z.ZodType<
     createdAt: z.string(),
     creditsCharged: z.number().int(),
     downloads: z.array(Schemas$V1AudioProjectsGetResponseDownloadsItem.out),
+    durationSeconds: z.number().optional(),
     enabled: z.boolean(),
     error: Schemas$V1AudioProjectsGetResponseError.out.nullable(),
     id: z.string(),
@@ -149,6 +157,7 @@ const SchemaOut$V1AudioProjectsGetResponse: z.ZodType<
       createdAt: "created_at",
       creditsCharged: "credits_charged",
       downloads: "downloads",
+      durationSeconds: "duration_seconds",
       enabled: "enabled",
       error: "error",
       id: "id",
