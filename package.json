@@ -56,7 +56,7 @@
     "@types/node-fetch": "2.6.9"
   },
   "bugs": "https://github.com/magichourhq/magic-hour-node/issues",
-  "description": "Node SDK for Magic Hour API",
+  "description": "Node.js SDK for the Magic Hour AI video, image and audio generation API",
   "homepage": "https://magichour.ai",
   "keywords": [
     "magic hour",
