@@ -12,6 +12,7 @@ import {
   GenerateOptions,
   GenerateRequestType,
 } from "magic-hour/helpers/generate-type";
+import { retryRead } from "magic-hour/helpers/retry";
 import { sleep } from "magic-hour/helpers/sleep";
 import { getLogger } from "magic-hour/logger";
 import * as requests from "magic-hour/resources/v1/face-detection/request-types";
@@ -90,7 +91,9 @@ export class FaceDetectionClient extends CoreResourceClient {
 
     while (!["complete", "error", "canceled"].includes(apiResponse.status)) {
       await sleep(pollInterval * 1000); // Convert seconds to milliseconds
-      apiResponse = await this.get({ id: createResponse.id }, requestOpts);
+      apiResponse = await retryRead(() =>
+        this.get({ id: createResponse.id }, requestOpts),
+      );
       getLogger().info(
         `Face detection ${createResponse.id} status: ${apiResponse.status}, waiting for ${pollInterval} seconds and checking again`,
       );

@@ -9,6 +9,7 @@ import {
 import { downloadFiles } from "magic-hour/helpers/download";
 import { DownloadError } from "magic-hour/helpers/download-error";
 import { GenerateOptions } from "magic-hour/helpers/generate-type";
+import { retryRead } from "magic-hour/helpers/retry";
 import { sleep } from "magic-hour/helpers/sleep";
 import { getLogger } from "magic-hour/logger";
 import * as requests from "magic-hour/resources/v1/image-projects/request-types";
@@ -93,7 +94,10 @@ export class ImageProjectsClient extends CoreResourceClient {
       getLogger().info(
         `Image project ${apiResponse.id} status: ${apiResponse.status}, waiting for ${pollInterval} seconds and checking again`,
       );
-      apiResponse = await this.get({ id: request.id }, requestOpts);
+      apiResponse = await retryRead(
+        () => this.get({ id: request.id }, requestOpts),
+        deadline,
+      );
     }
 
     if (apiResponse.status !== "complete") {
