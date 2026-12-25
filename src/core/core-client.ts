@@ -5,7 +5,7 @@ import nodeFetch from "node-fetch";
 import type { AuthProvider } from "./auth";
 import { RUNTIME } from "./runtime";
 import { ApiPromise } from "./api-promise";
-import { ApiError } from "./api-error";
+import { toApiError } from "./api-error";
 import { createForm } from "./form-data";
 import { encodeQueryParam, type QueryStyle } from "./query";
 import {
@@ -239,7 +239,7 @@ export class CoreClient {
     }
 
     if (!response.ok) {
-      throw new ApiError(cfg, response as any);
+      throw await toApiError(cfg, response as any);
     }
 
     return response;
