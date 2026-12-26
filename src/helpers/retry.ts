@@ -2,8 +2,8 @@ import { ApiError } from "magic-hour/core";
 import { sleep } from "magic-hour/helpers/sleep";
 import { getLogger } from "magic-hour/logger";
 
-// About a minute in total, then the error is thrown as usual
-const RETRY_DELAYS_MS = [1000, 2000, 4000, 8000, 15000, 30000];
+// About seven seconds in total, then the error is thrown as usual
+const RETRY_DELAYS_MS = [1000, 2000, 4000];
 
 const isTemporary = (error: unknown): boolean => {
   if (error instanceof ApiError) {
