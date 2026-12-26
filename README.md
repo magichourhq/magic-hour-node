@@ -209,7 +209,7 @@ try {
   });
 } catch (error) {
   if (error instanceof ApiError) {
-    console.error(`API Error: ${error.message}`); // API Error: 400 was returned from post /v1/image-to-video
+    console.error(`API Error: ${error.message}`); // API Error: 400 was returned from post /v1/image-to-video: end_seconds must be at least 5
 
     try {
       const errorData = await error.response.json();
