@@ -18,18 +18,20 @@ npm install magic-hour
 
 ## Usage
 
+[Generate an API key](https://magichour.ai/developer), then save this as `quickstart.mjs`:
+
 ```ts
 import { Client } from "magic-hour";
-// generate your API Key at https://magichour.ai/developer
-const client = new Client({ token: process.env["API_TOKEN"]!! });
-const response = await client.v1.faceSwapPhoto.generate(
+
+const client = new Client({ token: process.env.API_TOKEN });
+const response = await client.v1.textToVideo.generate(
   {
-    assets: {
-      faceSwapMode: "all-faces",
-      sourceFilePath: "/path/to/source/image.png",
-      targetFilePath: "/path/to/target/image.png",
-    },
-    name: "Face Swap image",
+    name: "Text to Video quickstart",
+    model: "minimax-h3",
+    resolution: "480p",
+    aspectRatio: "16:9",
+    endSeconds: 5,
+    style: { prompt: "a dog running through a meadow" },
   },
   {
     waitForCompletion: true,
@@ -41,6 +43,12 @@ const response = await client.v1.faceSwapPhoto.generate(
 console.log(`Project ID: ${response.id}`);
 console.log(`Status: ${response.status}`);
 console.log(`Downloaded files: ${response.downloadedPaths}`);
+```
+
+Run it. The video is saved in the current directory:
+
+```sh
+API_TOKEN="your-api-key" node quickstart.mjs
 ```
 
 ## Client Functions
