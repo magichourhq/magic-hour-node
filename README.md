@@ -99,7 +99,7 @@ const response = await client.v1.textToVideo.generate(
   {
     endSeconds: 5.0,
     name: "Text To Video video",
-    orientation: "landscape",
+    aspectRatio: "16:9",
     resolution: "480p",
     style: { prompt: "a dog running" },
   },
