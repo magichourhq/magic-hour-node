@@ -162,6 +162,19 @@ async function publishDownload(
         throw error;
       }
       suffix++;
+      // Skip occupied names only after a collision. Let the next exclusive
+      // publish yield to the event loop after at most 32 metadata probes.
+      for (let probe = 0; probe < 32; probe++) {
+        const candidate = path.join(baseDir, `${name}_${suffix}${ext}`);
+        try {
+          if (!fs.lstatSync(candidate, { throwIfNoEntry: false })) {
+            break;
+          }
+        } catch {
+          break;
+        }
+        suffix++;
+      }
     }
   }
 }
