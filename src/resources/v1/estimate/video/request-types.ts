@@ -29,6 +29,10 @@ export type ListRequest = {
    */
   audio?: boolean | undefined;
   /**
+   * Whether the create request sends `references`. If any is a video, set `has_video_reference` instead, which implies this and prices the video input. Used by `text-to-video`, where it can change the model that `default` selects. Defaults to `false`.
+   */
+  hasReferences?: boolean | undefined;
+  /**
    * Whether any of the create request's `references` is a video. Used by `text-to-video`. Defaults to `false`.
    */
   hasVideoReference?: boolean | undefined;
@@ -69,6 +73,7 @@ export type External$ListRequest = {
     | "image-to-video"
     | "text-to-video";
   audio?: boolean | undefined;
+  has_references?: boolean | undefined;
   has_video_reference?: boolean | undefined;
   mode?: ("animate" | "replace") | undefined;
   model?: string | undefined;
@@ -99,6 +104,7 @@ const SchemaIn$ListRequest: z.ZodType<
       "text-to-video",
     ]),
     audio: z.boolean().optional(),
+    has_references: z.boolean().optional(),
     has_video_reference: z.boolean().optional(),
     mode: z.enum(["animate", "replace"]).optional(),
     model: z.string().optional(),
@@ -110,6 +116,7 @@ const SchemaIn$ListRequest: z.ZodType<
       end_seconds: "endSeconds",
       tool: "tool",
       audio: "audio",
+      has_references: "hasReferences",
       has_video_reference: "hasVideoReference",
       mode: "mode",
       model: "model",
@@ -142,6 +149,7 @@ const SchemaOut$ListRequest: z.ZodType<
       "text-to-video",
     ]),
     audio: z.boolean().optional(),
+    hasReferences: z.boolean().optional(),
     hasVideoReference: z.boolean().optional(),
     mode: z.enum(["animate", "replace"]).optional(),
     model: z.string().optional(),
@@ -153,6 +161,7 @@ const SchemaOut$ListRequest: z.ZodType<
       endSeconds: "end_seconds",
       tool: "tool",
       audio: "audio",
+      hasReferences: "has_references",
       hasVideoReference: "has_video_reference",
       mode: "mode",
       model: "model",

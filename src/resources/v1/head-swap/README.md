@@ -17,7 +17,7 @@ Swap a head onto a body image. Images start at 10 credits. Cost depends on the s
 | `└─ headFilePath` |    ✓     |     —      | Image of the head to place on the body. Use one of these [input file options](https://docs.magichour.ai/integration/inputs-and-outputs#input-files). - A direct file URL. The URL path must end in a supported extension. Keep any signed query parameters. - The `file_path` from a [completed upload](https://docs.magichour.ai/integration/inputs-and-outputs#upload-process) or a compatible [saved asset](https://docs.magichour.ai/integration/inputs-and-outputs#reuse-saved-assets) on the same account. | `"api-assets/id/5678.png"`                                                             |
 | `maxResolution`   |    ✗     |     ✓      | Deprecated: use `resolution`. Still accepted as a larger-dimension cap, limited by your plan (up to 2048px). Ignored when `resolution` is provided.                                                                                                                                                                                                                                                                                                                                                              | `123`                                                                                  |
 | `name`            |    ✗     |     ✗      | Give your image a custom name for easy identification.                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `"My Head Swap image"`                                                                 |
-| `resolution`      |    ✗     |     ✗      | 1k and 2k require a paid account. This setting overrides `max_resolution`.                                                                                                                                                                                                                                                                                                                                                                                                                                       | `"1k"`                                                                                 |
+| `resolution`      |    ✗     |     ✗      | 1k and 2k require a paid account. This setting overrides `max_resolution`.                                                                                                                                                                                                                                                                                                                                                                                                                                       | `"640px"`                                                                              |
 
 #### Example Snippet
 
@@ -31,7 +31,7 @@ const res = await client.v1.headSwap.create({
     headFilePath: "api-assets/id/5678.png",
   },
   name: "My Head Swap image",
-  resolution: "1k",
+  resolution: "640px",
 });
 ```
 
