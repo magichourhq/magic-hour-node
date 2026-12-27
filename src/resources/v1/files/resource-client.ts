@@ -1,4 +1,5 @@
 import * as fs from "fs";
+import { open, stat } from "fs/promises";
 import * as path from "path";
 import { Readable } from "stream";
 
@@ -17,6 +18,35 @@ export type FileInput =
   | Readable
   | File
   | NodeJS.ReadableStream;
+
+// Larger local files are sent from disk instead of being held in memory.
+const STREAM_UPLOAD_ABOVE = 32 * 1024 * 1024;
+const UPLOAD_CHUNK_SIZE = 1024 * 1024;
+
+/**
+ * Read exactly `size` bytes of a file, so the body always matches its Content-Length.
+ */
+async function* readFileChunks(filePath: string, size: number) {
+  const handle = await open(filePath, "r");
+  try {
+    let position = 0;
+    while (position < size) {
+      const { bytesRead, buffer } = await handle.read(
+        Buffer.allocUnsafe(Math.min(UPLOAD_CHUNK_SIZE, size - position)),
+        0,
+        null,
+        position,
+      );
+      if (bytesRead === 0) {
+        throw new Error(`File became shorter during upload: ${filePath}`);
+      }
+      position += bytesRead;
+      yield buffer.subarray(0, bytesRead);
+    }
+  } finally {
+    await handle.close();
+  }
+}
 
 /**
  * Check if the given string is a valid HTTP/HTTPS URL.
@@ -236,8 +266,21 @@ export class FilesClient extends CoreResourceClient {
     logger.debug(`Received upload URL, target path: ${uploadInfo.filePath}`);
 
     // Prepare file content
-    let content: Buffer;
-    if (filePath) {
+    let content: Buffer | Readable;
+    // readFileSync below reports any problem with the file.
+    const fileSize =
+      filePath && RUNTIME.type === "node"
+        ? await stat(filePath).then(
+            (stats) => stats.size,
+            () => 0,
+          )
+        : 0;
+    if (filePath && fileSize > STREAM_UPLOAD_ABOVE) {
+      content = Readable.from(readFileChunks(filePath, fileSize), {
+        objectMode: false,
+      });
+      logger.debug(`Streaming ${fileSize} bytes from local file: ${filePath}`);
+    } else if (filePath) {
       content = fs.readFileSync(filePath);
       logger.debug(`Read ${content.length} bytes from local file: ${filePath}`);
     } else if (fileData) {
@@ -272,10 +315,34 @@ export class FilesClient extends CoreResourceClient {
         ? require("node-fetch").default
         : fetch;
 
-    const uploadResponse = await fetcherFn(uploadInfo.uploadUrl, {
-      method: "PUT",
-      body: content,
-    });
+    let uploadResponse: Response;
+    if (content instanceof Readable) {
+      const body = content;
+      const controller = new AbortController();
+      let readError: Error | undefined;
+      // node-fetch does not end the request when reading its body fails.
+      body.once("error", (error) => {
+        readError = error;
+        controller.abort();
+      });
+      try {
+        uploadResponse = await fetcherFn(uploadInfo.uploadUrl, {
+          method: "PUT",
+          body,
+          headers: { "Content-Length": String(fileSize) },
+          signal: controller.signal,
+        });
+      } catch (error) {
+        throw readError ?? error;
+      } finally {
+        body.destroy();
+      }
+    } else {
+      uploadResponse = await fetcherFn(uploadInfo.uploadUrl, {
+        method: "PUT",
+        body: content,
+      });
+    }
 
     if (!uploadResponse.ok) {
       throw new Error(
