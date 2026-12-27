@@ -7,7 +7,9 @@ export class ApiError extends Error {
 
   constructor(request: RequestConfig, response: Response, reason?: string) {
     super(
-      `${response.status} was returned from ${request.method} ${request.path}${reason ? `: ${reason}` : ""}`,
+      `${response.status} was returned from ${request.method} ${request.path}${
+        reason ? `: ${reason}` : ""
+      }`,
     );
     this.request = request;
     this.response = response;

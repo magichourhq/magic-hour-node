@@ -21,7 +21,7 @@ export type CreateRequest = {
    */
   assets: V1FaceSwapCreateBodyAssets;
   /**
-   * End time of your clip (seconds). Must be greater than start_seconds.
+   * End time of your clip (seconds). Must be greater than start_seconds and no later than the end of the video.
    */
   endSeconds: number;
   /**

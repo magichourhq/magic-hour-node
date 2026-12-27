@@ -18,7 +18,7 @@ describe("tests client.v1.headSwap.create", () => {
             },
             maxResolution: 123,
             name: "My Head Swap image",
-            resolution: "1k",
+            resolution: "640px",
           })
           .asResponse(),
         client.v1.headSwap.create({
@@ -28,7 +28,7 @@ describe("tests client.v1.headSwap.create", () => {
           },
           maxResolution: 123,
           name: "My Head Swap image",
-          resolution: "1k",
+          resolution: "640px",
         }),
       ]);
       expect(rawResponse.status).toBe(200); // Exact status code match

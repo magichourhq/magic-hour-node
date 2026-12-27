@@ -65,6 +65,12 @@ export class VideoClient extends CoreResourceClient {
           explode: true,
         }),
         encodeQueryParam({
+          name: "has_references",
+          value: z.boolean().optional().parse(request.hasReferences),
+          style: "form",
+          explode: true,
+        }),
+        encodeQueryParam({
           name: "has_video_reference",
           value: z.boolean().optional().parse(request.hasVideoReference),
           style: "form",
