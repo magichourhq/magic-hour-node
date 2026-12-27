@@ -22,7 +22,10 @@ Get the credits an audio create request charges. Pass `tool` and the required fi
 import { Client } from "magic-hour";
 
 const client = new Client({ token: process.env["API_TOKEN"]!! });
-const res = await client.v1.estimate.audio.list({ tool: "ai-voice-generator" });
+const res = await client.v1.estimate.audio.list({
+  tool: "ai-voice-generator",
+  characterCount: 120,
+});
 ```
 
 #### Response
@@ -34,5 +37,5 @@ const res = await client.v1.estimate.audio.list({ tool: "ai-voice-generator" });
 ##### Example
 
 ```typescript
-{"estimatedCredits": 150}
+{"estimatedCredits": 12}
 ```
