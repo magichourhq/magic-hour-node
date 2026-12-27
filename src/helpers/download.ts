@@ -1,6 +1,7 @@
 import { types } from "magic-hour";
 import * as fs from "fs";
 import * as path from "path";
+import { randomUUID } from "crypto";
 import { getLogger } from "magic-hour/logger";
 import { DownloadError } from "magic-hour/helpers/download-error";
 
@@ -27,7 +28,9 @@ export async function downloadFiles(
       fs.mkdirSync(baseDir, { recursive: true });
     }
     if (downloads.length === 0) return [];
-    stagingDir = fs.mkdtempSync(path.resolve(baseDir, ".magic-hour-"));
+    // Unlike mkdtemp, mkdir also works in folders with long Windows paths.
+    stagingDir = path.resolve(baseDir, `.magic-hour-${randomUUID()}`);
+    fs.mkdirSync(stagingDir, { mode: 0o700 });
   } catch (error) {
     throw new DownloadError(
       [],
@@ -135,12 +138,18 @@ async function publishDownload(
     );
     try {
       // Publish exclusively after the response completes, including on
-      // filesystems that do not support hard links.
+      // filesystems that do not support hard links. Windows reports EISDIR
+      // for a hard link on FAT32 and exFAT drives.
       await fs.promises.link(stagedPath, filePath).catch((error) => {
         if (
-          !["EPERM", "ENOTSUP", "EOPNOTSUPP", "ENOSYS", "EXDEV"].includes(
-            error.code,
-          )
+          ![
+            "EISDIR",
+            "EPERM",
+            "ENOTSUP",
+            "EOPNOTSUPP",
+            "ENOSYS",
+            "EXDEV",
+          ].includes(error.code)
         ) {
           throw error;
         }
