@@ -38,7 +38,7 @@ const res = await client.v1.faceSwapPhoto.generate(
       targetFilePath: "/path/to/1234.png",
     },
     name: "My Face Swap image",
-    resolution: "1k",
+    resolution: "640px",
   },
   {
     waitForCompletion: true,
