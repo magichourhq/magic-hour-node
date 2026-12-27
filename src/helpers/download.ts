@@ -16,15 +16,18 @@ export async function downloadFiles(
 ): Promise<string[]> {
   const downloadedPaths: string[] = [];
   const downloadErrors: DownloadError["downloadErrors"] = [];
+  const nextSuffixByFilename = new Map<string, number>();
 
   // Use current working directory if no download directory specified
   const baseDir = downloadDirectory || process.cwd();
 
-  // Ensure the download directory exists
+  let stagingDir: string;
   try {
     if (!fs.existsSync(baseDir)) {
       fs.mkdirSync(baseDir, { recursive: true });
     }
+    if (downloads.length === 0) return [];
+    stagingDir = fs.mkdtempSync(path.resolve(baseDir, ".magic-hour-"));
   } catch (error) {
     throw new DownloadError(
       [],
@@ -39,55 +42,48 @@ export async function downloadFiles(
 
   getLogger().debug(`Downloading outputs to ${baseDir}`);
 
-  for (const download of downloads) {
-    getLogger().debug(`Downloading output from ${download.url}`);
-    try {
-      const response = await fetch(download.url);
-      if (!response.ok) {
-        await response.body?.cancel();
-        throw new Error(
-          `Failed to download from ${download.url}: ${response.statusText}`,
-        );
-      }
-
-      const buffer = await response.arrayBuffer();
-
-      // Extract filename from URL or generate one
-      const urlPath = new URL(download.url).pathname;
-      const filename = path.basename(urlPath) || `download_${Date.now()}`;
-      const { name, ext } = path.parse(filename);
-      let filePath = path.join(baseDir, filename);
-      let suffix = 1;
-      while (true) {
-        try {
-          // Exclusive creation preserves earlier outputs and user files, even
-          // when concurrent downloads choose the same destination name.
-          fs.writeFileSync(filePath, Buffer.from(buffer), { flag: "wx" });
-          break;
-        } catch (error) {
-          if (
-            typeof error !== "object" ||
-            error === null ||
-            !("code" in error) ||
-            error.code !== "EEXIST"
-          ) {
-            throw error;
-          }
-          filePath = path.join(baseDir, `${name}_${suffix++}${ext}`);
+  try {
+    for (const [index, download] of downloads.entries()) {
+      const { url } = download;
+      const stagedPath = path.join(stagingDir, String(index));
+      getLogger().debug(`Downloading output from ${url}`);
+      try {
+        const response = await fetch(url);
+        if (!response.ok) {
+          await response.body?.cancel();
+          throw new Error(
+            `Failed to download from ${url}: ${response.statusText}`,
+          );
         }
+        await writeBody(response.body, stagedPath);
+        const filePath = await publishDownload(
+          stagedPath,
+          url,
+          baseDir,
+          nextSuffixByFilename,
+        );
+        getLogger().debug(`Downloaded output to ${filePath}`);
+        downloadedPaths.push(filePath);
+      } catch (error) {
+        downloadErrors.push({
+          stage: "file",
+          url,
+          message: error instanceof Error ? error.message : String(error),
+        });
+        getLogger().error(`Error downloading file from ${url}: ${error}`);
+      } finally {
+        // Release disk space between files. Batch cleanup removes any leftovers.
+        await fs.promises.rm(stagedPath, { force: true }).catch(() => {});
       }
-      getLogger().debug(`Downloaded output to ${filePath}`);
-      downloadedPaths.push(filePath);
-    } catch (error) {
-      downloadErrors.push({
-        stage: "file",
-        url: download.url,
-        message: error instanceof Error ? error.message : String(error),
-      });
-      getLogger().error(
-        `Error downloading file from ${download.url}: ${error}`,
-      );
     }
+  } finally {
+    await fs.promises
+      .rm(stagingDir, { recursive: true, force: true })
+      .catch((error) =>
+        getLogger().warn(
+          `Could not remove temporary download directory ${stagingDir}: ${error}`,
+        ),
+      );
   }
 
   if (downloadErrors.length > 0) {
@@ -95,4 +91,77 @@ export async function downloadFiles(
   }
 
   return downloadedPaths;
+}
+
+async function writeBody(
+  body: Response["body"],
+  stagedPath: string,
+): Promise<void> {
+  const reader = body?.getReader();
+  let fd: number | undefined;
+  try {
+    fd = fs.openSync(stagedPath, "wx");
+    if (!reader) return;
+    // Drain the response immediately. Older Node fetch parsers can crash
+    // if the socket closes while waiting for an asynchronous file write.
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) return;
+      fs.writeFileSync(fd, value);
+    }
+  } catch (error) {
+    await reader?.cancel().catch(() => {});
+    throw error;
+  } finally {
+    reader?.releaseLock();
+    if (fd !== undefined) fs.closeSync(fd);
+  }
+}
+
+async function publishDownload(
+  stagedPath: string,
+  url: string,
+  baseDir: string,
+  nextSuffixByFilename: Map<string, number>,
+): Promise<string> {
+  const urlPath = new URL(url).pathname;
+  const filename = path.basename(urlPath) || `download_${Date.now()}`;
+  const { name, ext } = path.parse(filename);
+  let suffix = nextSuffixByFilename.get(filename) ?? 0;
+  while (true) {
+    const filePath = path.join(
+      baseDir,
+      suffix === 0 ? filename : `${name}_${suffix}${ext}`,
+    );
+    try {
+      // Publish exclusively after the response completes, including on
+      // filesystems that do not support hard links.
+      await fs.promises.link(stagedPath, filePath).catch((error) => {
+        if (
+          !["EPERM", "ENOTSUP", "EOPNOTSUPP", "ENOSYS", "EXDEV"].includes(
+            error.code,
+          )
+        ) {
+          throw error;
+        }
+        return fs.promises.copyFile(
+          stagedPath,
+          filePath,
+          fs.constants.COPYFILE_EXCL,
+        );
+      });
+      nextSuffixByFilename.set(filename, suffix + 1);
+      return filePath;
+    } catch (error) {
+      if (
+        typeof error !== "object" ||
+        error === null ||
+        !("code" in error) ||
+        error.code !== "EEXIST"
+      ) {
+        throw error;
+      }
+      suffix++;
+    }
+  }
 }
