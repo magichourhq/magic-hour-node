@@ -19,13 +19,9 @@ export type FileInput =
   | File
   | NodeJS.ReadableStream;
 
-// Larger local files are sent from disk instead of being held in memory.
 const STREAM_UPLOAD_ABOVE = 32 * 1024 * 1024;
 const UPLOAD_CHUNK_SIZE = 1024 * 1024;
 
-/**
- * Read exactly `size` bytes of a file, so the body always matches its Content-Length.
- */
 async function* readFileChunks(filePath: string, size: number) {
   const handle = await open(filePath, "r");
   try {
@@ -267,7 +263,6 @@ export class FilesClient extends CoreResourceClient {
 
     // Prepare file content
     let content: Buffer | Readable;
-    // readFileSync below reports any problem with the file.
     const fileSize =
       filePath && RUNTIME.type === "node"
         ? await stat(filePath).then(
@@ -320,7 +315,6 @@ export class FilesClient extends CoreResourceClient {
       const body = content;
       const controller = new AbortController();
       let readError: Error | undefined;
-      // node-fetch does not end the request when reading its body fails.
       body.once("error", (error) => {
         readError = error;
         controller.abort();
