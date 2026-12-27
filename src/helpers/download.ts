@@ -28,7 +28,6 @@ export async function downloadFiles(
       fs.mkdirSync(baseDir, { recursive: true });
     }
     if (downloads.length === 0) return [];
-    // Unlike mkdtemp, mkdir also works in folders with long Windows paths.
     stagingDir = path.resolve(baseDir, `.magic-hour-${randomUUID()}`);
     fs.mkdirSync(stagingDir, { mode: 0o700 });
   } catch (error) {
@@ -75,7 +74,6 @@ export async function downloadFiles(
         });
         getLogger().error(`Error downloading file from ${url}: ${error}`);
       } finally {
-        // Release disk space between files. Batch cleanup removes any leftovers.
         await fs.promises.rm(stagedPath, { force: true }).catch(() => {});
       }
     }
@@ -105,8 +103,6 @@ async function writeBody(
   try {
     fd = fs.openSync(stagedPath, "wx");
     if (!reader) return;
-    // Drain the response immediately. Older Node fetch parsers can crash
-    // if the socket closes while waiting for an asynchronous file write.
     while (true) {
       const { done, value } = await reader.read();
       if (done) return;
@@ -137,9 +133,6 @@ async function publishDownload(
       suffix === 0 ? filename : `${name}_${suffix}${ext}`,
     );
     try {
-      // Publish exclusively after the response completes, including on
-      // filesystems that do not support hard links. Windows reports EISDIR
-      // for a hard link on FAT32 and exFAT drives.
       await fs.promises.link(stagedPath, filePath).catch((error) => {
         if (
           ![
@@ -171,8 +164,6 @@ async function publishDownload(
         throw error;
       }
       suffix++;
-      // Skip occupied names only after a collision. Let the next exclusive
-      // publish yield to the event loop after at most 32 metadata probes.
       for (let probe = 0; probe < 32; probe++) {
         const candidate = path.join(baseDir, `${name}_${suffix}${ext}`);
         try {
