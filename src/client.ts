@@ -32,7 +32,7 @@ export class Client {
   get v1(): V1Client {
     return (
       this._v1Lazy ??
-      (this._v1Lazy = new (require("./resources/v1").V1Client)(
+      (this._v1Lazy = new (require("./resources/v1/resource-client").V1Client)(
         this._client,
         this._opts,
       ))

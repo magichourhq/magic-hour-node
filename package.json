@@ -15,6 +15,20 @@
     "./core": {
       "types": "./dist/core/index.d.ts",
       "default": "./dist/core/index.js"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "default": "./dist/client.js"
+    },
+    "./webhooks": {
+      "types": "./dist/helpers/webhook.d.ts",
+      "default": "./dist/helpers/webhook.js"
+    }
+  },
+  "typesVersions": {
+    "*": {
+      "client": ["dist/client.d.ts"],
+      "webhooks": ["dist/helpers/webhook.d.ts"]
     }
   },
   "files": [

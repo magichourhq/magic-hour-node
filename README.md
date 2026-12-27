@@ -51,6 +51,8 @@ Run it. The video is saved in the current directory:
 API_TOKEN="your-api-key" node quickstart.mjs
 ```
 
+For a script that only uses the API client, use `import { Client } from "magic-hour/client";` to load fewer SDK modules at startup.
+
 ## Client Functions
 
 Most resources that generate media content support two methods:
@@ -260,6 +262,8 @@ Pass it the raw request body and the request headers. It reads the signature and
 The webhook secret is read from the `MAGIC_HOUR_WEBHOOK_SECRET` environment variable. Pass `{ secret }` as the last argument to use another one, and `{ tolerance }` to change the 5-minute window, in seconds.
 
 It throws `webhooks.WebhookVerificationError` if the signature or timestamp check fails. It also throws if there is no webhook secret, or if the body is not a `video.*`, `image.*` or `audio.*` event known to this SDK version.
+
+For a process that only handles webhooks, use `import * as webhooks from "magic-hour/webhooks";` to load just the webhook helpers and their dependencies.
 
 The signature covers the raw request body, so read the body as text or a `Buffer` instead of parsed JSON:
 
