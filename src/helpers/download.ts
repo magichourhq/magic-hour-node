@@ -1,7 +1,6 @@
 import { types } from "magic-hour";
 import * as fs from "fs";
 import * as path from "path";
-import { randomUUID } from "crypto";
 import { getLogger } from "magic-hour/logger";
 import { DownloadError } from "magic-hour/helpers/download-error";
 
@@ -17,19 +16,15 @@ export async function downloadFiles(
 ): Promise<string[]> {
   const downloadedPaths: string[] = [];
   const downloadErrors: DownloadError["downloadErrors"] = [];
-  const nextSuffixByFilename = new Map<string, number>();
 
   // Use current working directory if no download directory specified
   const baseDir = downloadDirectory || process.cwd();
 
-  let stagingDir: string;
+  // Ensure the download directory exists
   try {
     if (!fs.existsSync(baseDir)) {
       fs.mkdirSync(baseDir, { recursive: true });
     }
-    if (downloads.length === 0) return [];
-    stagingDir = path.resolve(baseDir, `.magic-hour-${randomUUID()}`);
-    fs.mkdirSync(stagingDir, { mode: 0o700 });
   } catch (error) {
     throw new DownloadError(
       [],
@@ -44,47 +39,70 @@ export async function downloadFiles(
 
   getLogger().debug(`Downloading outputs to ${baseDir}`);
 
-  try {
-    for (const [index, download] of downloads.entries()) {
-      const { url } = download;
-      const stagedPath = path.join(stagingDir, String(index));
-      getLogger().debug(`Downloading output from ${url}`);
-      try {
-        const response = await fetch(url);
-        if (!response.ok) {
-          await response.body?.cancel();
-          throw new Error(
-            `Failed to download from ${url}: ${response.statusText}`,
-          );
-        }
-        await writeBody(response.body, stagedPath);
-        const filePath = await publishDownload(
-          stagedPath,
-          url,
-          baseDir,
-          nextSuffixByFilename,
+  for (const download of downloads) {
+    getLogger().debug(`Downloading output from ${download.url}`);
+    try {
+      const response = await fetch(download.url);
+      if (!response.ok) {
+        await response.body?.cancel();
+        throw new Error(
+          `Failed to download from ${download.url}: ${response.statusText}`,
         );
-        getLogger().debug(`Downloaded output to ${filePath}`);
-        downloadedPaths.push(filePath);
-      } catch (error) {
-        downloadErrors.push({
-          stage: "file",
-          url,
-          message: error instanceof Error ? error.message : String(error),
-        });
-        getLogger().error(`Error downloading file from ${url}: ${error}`);
-      } finally {
-        await fs.promises.rm(stagedPath, { force: true }).catch(() => {});
       }
-    }
-  } finally {
-    await fs.promises
-      .rm(stagingDir, { recursive: true, force: true })
-      .catch((error) =>
-        getLogger().warn(
-          `Could not remove temporary download directory ${stagingDir}: ${error}`,
-        ),
+
+      // Extract filename from URL or generate one
+      const urlPath = new URL(download.url).pathname;
+      const filename = path.basename(urlPath) || `download_${Date.now()}`;
+      const { name, ext } = path.parse(filename);
+      let filePath = path.join(baseDir, filename);
+      let suffix = 1;
+      let fd: number;
+      while (true) {
+        try {
+          // Exclusive creation preserves earlier outputs and user files, even
+          // when concurrent downloads choose the same destination name.
+          fd = fs.openSync(filePath, "wx");
+          break;
+        } catch (error) {
+          if (
+            typeof error !== "object" ||
+            error === null ||
+            !("code" in error) ||
+            error.code !== "EEXIST"
+          ) {
+            await response.body?.cancel();
+            throw error;
+          }
+          filePath = path.join(baseDir, `${name}_${suffix++}${ext}`);
+        }
+      }
+      try {
+        try {
+          // Node can iterate a response body, but the DOM types don't say so
+          const body = (response.body ??
+            []) as unknown as AsyncIterable<Uint8Array>;
+          for await (const chunk of body) {
+            fs.writeFileSync(fd, chunk);
+          }
+        } finally {
+          fs.closeSync(fd);
+        }
+      } catch (error) {
+        fs.rmSync(filePath, { force: true });
+        throw error;
+      }
+      getLogger().debug(`Downloaded output to ${filePath}`);
+      downloadedPaths.push(filePath);
+    } catch (error) {
+      downloadErrors.push({
+        stage: "file",
+        url: download.url,
+        message: error instanceof Error ? error.message : String(error),
+      });
+      getLogger().error(
+        `Error downloading file from ${download.url}: ${error}`,
       );
+    }
   }
 
   if (downloadErrors.length > 0) {
@@ -92,89 +110,4 @@ export async function downloadFiles(
   }
 
   return downloadedPaths;
-}
-
-async function writeBody(
-  body: Response["body"],
-  stagedPath: string,
-): Promise<void> {
-  const reader = body?.getReader();
-  let fd: number | undefined;
-  try {
-    fd = fs.openSync(stagedPath, "wx");
-    if (!reader) return;
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) return;
-      fs.writeFileSync(fd, value);
-    }
-  } catch (error) {
-    await reader?.cancel().catch(() => {});
-    throw error;
-  } finally {
-    reader?.releaseLock();
-    if (fd !== undefined) fs.closeSync(fd);
-  }
-}
-
-async function publishDownload(
-  stagedPath: string,
-  url: string,
-  baseDir: string,
-  nextSuffixByFilename: Map<string, number>,
-): Promise<string> {
-  const urlPath = new URL(url).pathname;
-  const filename = path.basename(urlPath) || `download_${Date.now()}`;
-  const { name, ext } = path.parse(filename);
-  let suffix = nextSuffixByFilename.get(filename) ?? 0;
-  while (true) {
-    const filePath = path.join(
-      baseDir,
-      suffix === 0 ? filename : `${name}_${suffix}${ext}`,
-    );
-    try {
-      await fs.promises.link(stagedPath, filePath).catch((error) => {
-        if (
-          ![
-            "EISDIR",
-            "EPERM",
-            "ENOTSUP",
-            "EOPNOTSUPP",
-            "ENOSYS",
-            "EXDEV",
-          ].includes(error.code)
-        ) {
-          throw error;
-        }
-        return fs.promises.copyFile(
-          stagedPath,
-          filePath,
-          fs.constants.COPYFILE_EXCL,
-        );
-      });
-      nextSuffixByFilename.set(filename, suffix + 1);
-      return filePath;
-    } catch (error) {
-      if (
-        typeof error !== "object" ||
-        error === null ||
-        !("code" in error) ||
-        error.code !== "EEXIST"
-      ) {
-        throw error;
-      }
-      suffix++;
-      for (let probe = 0; probe < 32; probe++) {
-        const candidate = path.join(baseDir, `${name}_${suffix}${ext}`);
-        try {
-          if (!fs.lstatSync(candidate, { throwIfNoEntry: false })) {
-            break;
-          }
-        } catch {
-          break;
-        }
-        suffix++;
-      }
-    }
-  }
 }
