@@ -3,7 +3,7 @@ import * as z from "zod";
 import { zodTransform } from "magic-hour/core";
 
 /**
- * The download url and expiration date of the image project
+ * The download URL and expiration date of the video project
  */
 export type V1VideoProjectsGetResponseDownloadsItem = {
   expiresAt: string;

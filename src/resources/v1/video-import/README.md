@@ -10,13 +10,13 @@ Turn an uploaded video into a completed video project, so it can be downloaded a
 
 #### Parameters
 
-| Parameter          | Required | Description                                                                      | Example                                                  |
-| ------------------ | :------: | -------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| `assets`           |    ✓     |                                                                                  | `{"imageFilePath": "string", "videoFilePath": "string"}` |
-| `└─ imageFilePath` |    ✓     | Poster image shown for the video. The file_path returned by the upload urls API. | `"string"`                                               |
-| `└─ videoFilePath` |    ✓     | Video to import. The file_path returned by the upload urls API.                  | `"string"`                                               |
-| `endSeconds`       |    ✓     | End time of your clip (seconds). Must be greater than start_seconds.             | `5.0`                                                    |
-| `name`             |    ✗     | Give your video a custom name for easy identification.                           | `"My Video Import video"`                                |
+| Parameter          | Required | Description                                                                      | Example                                                                                  |
+| ------------------ | :------: | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `assets`           |    ✓     |                                                                                  | `{"imageFilePath": "api-assets/id/1234.png", "videoFilePath": "api-assets/id/1234.mp4"}` |
+| `└─ imageFilePath` |    ✓     | Poster image shown for the video. The file_path returned by the upload urls API. | `"api-assets/id/1234.png"`                                                               |
+| `└─ videoFilePath` |    ✓     | Video to import. The file_path returned by the upload urls API.                  | `"api-assets/id/1234.mp4"`                                                               |
+| `endSeconds`       |    ✓     | End time of your clip (seconds). Must be greater than start_seconds.             | `5.0`                                                                                    |
+| `name`             |    ✗     | Give your video a custom name for easy identification.                           | `"My Video Import video"`                                                                |
 
 #### Example Snippet
 
@@ -25,7 +25,10 @@ import { Client } from "magic-hour";
 
 const client = new Client({ token: process.env["API_TOKEN"]!! });
 const res = await client.v1.videoImport.create({
-  assets: { imageFilePath: "string", videoFilePath: "string" },
+  assets: {
+    imageFilePath: "api-assets/id/1234.png",
+    videoFilePath: "api-assets/id/1234.mp4",
+  },
   endSeconds: 5.0,
   name: "My Video Import video",
 });
