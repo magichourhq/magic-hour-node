@@ -325,6 +325,7 @@ export class FilesClient extends CoreResourceClient {
       try {
         uploadResponse = await fetcherFn(uploadInfo.uploadUrl, {
           method: "PUT",
+          redirect: "manual",
           body,
           headers: { "Content-Length": String(fileSize) },
           signal: controller.signal,
@@ -337,6 +338,7 @@ export class FilesClient extends CoreResourceClient {
     } else {
       uploadResponse = await fetcherFn(uploadInfo.uploadUrl, {
         method: "PUT",
+        redirect: "manual",
         body: content,
       });
     }
