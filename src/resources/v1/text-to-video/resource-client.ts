@@ -87,6 +87,8 @@ export class TextToVideoClient extends CoreResourceClient {
    *
    * Generate a video from a text prompt. A prompt-only request needs `style.prompt` and `end_seconds`. Some models also support media `references`.
    *
+   * Sign in to [run a sample in the API Playground](https://magichour.ai/developer?tab=playground&tool=text-to-video&ref=docs-api-reference-playground&utm_source=docs&utm_medium=referral&utm_campaign=api-reference) without an API key. Running the sample uses credits.
+   *
    * Use the returned `id` to [check the project](https://docs.magichour.ai/api-reference/video-projects/get-video-details) until its status is `complete`, then get the result from `downloads`.
    *
    * Credits are charged when the job is queued (`credits_charged` in the response). Failed jobs are refunded.

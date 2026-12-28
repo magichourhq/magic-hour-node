@@ -11,7 +11,7 @@ Turn an uploaded video into a completed video project, so it can be downloaded a
 #### Parameters
 
 | Parameter          | Required | Description                                                                      | Example                                                                                  |
-| ------------------ | :------: | -------------------------------------------------------------------------------- |------------------------------------------------------------------------------------------|
+| ------------------ | :------: | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | `assets`           |    ✓     |                                                                                  | `{"imageFilePath": "api-assets/id/1234.png", "videoFilePath": "api-assets/id/1234.mp4"}` |
 | `└─ imageFilePath` |    ✓     | Poster image shown for the video. The file_path returned by the upload urls API. | `"api-assets/id/1234.png"`                                                               |
 | `└─ videoFilePath` |    ✓     | Video to import. The file_path returned by the upload urls API.                  | `"api-assets/id/1234.mp4"`                                                               |
