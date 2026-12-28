@@ -11,10 +11,7 @@ import {
   GenerateRequestType,
 } from "magic-hour/helpers/generate-type";
 import { getLogger } from "magic-hour/logger";
-import {
-  FilesClient,
-  needsUpload,
-} from "magic-hour/resources/v1/files/resource-client";
+import { FilesClient } from "magic-hour/resources/v1/files";
 import * as requests from "magic-hour/resources/v1/image-to-video/request-types";
 import { VideoProjectsClient } from "magic-hour/resources/v1/video-projects";
 import { Schemas$V1ImageToVideoCreateBody } from "magic-hour/types/v1-image-to-video-create-body";
@@ -81,12 +78,30 @@ export class ImageToVideoClient extends CoreResourceClient {
     const fileClient = new FilesClient(this._client, this._opts);
     const { imageFilePath, endImageFilePath, ...restAssets } = request.assets;
 
-    const uploadEndFrame = endImageFilePath && needsUpload(endImageFilePath);
-    const uploadedImageFilePath = await fileClient.uploadFile(imageFilePath);
-    const uploadedEndImageFilePath =
-      endImageFilePath && uploadEndFrame
-        ? await fileClient.uploadFile(endImageFilePath)
-        : endImageFilePath;
+    getLogger().debug(
+      `Uploading file ${imageFilePath} to Magic Hour's storage`,
+    );
+    if (endImageFilePath) {
+      getLogger().debug(
+        `Uploading file ${endImageFilePath} to Magic Hour's storage`,
+      );
+    }
+
+    const [uploadedImageFilePath, uploadedEndImageFilePath] = await Promise.all(
+      [
+        fileClient.uploadFile(imageFilePath),
+        endImageFilePath ? fileClient.uploadFile(endImageFilePath) : undefined,
+      ],
+    );
+
+    getLogger().info(
+      `Uploaded file ${imageFilePath} to Magic Hour's storage as ${uploadedImageFilePath}`,
+    );
+    if (endImageFilePath) {
+      getLogger().info(
+        `Uploaded file ${endImageFilePath} to Magic Hour's storage as ${uploadedEndImageFilePath}`,
+      );
+    }
 
     const createResponse = await this.create(
       {
