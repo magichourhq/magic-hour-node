@@ -81,7 +81,6 @@ export class ImageToVideoClient extends CoreResourceClient {
     const fileClient = new FilesClient(this._client, this._opts);
     const { imageFilePath, endImageFilePath, ...restAssets } = request.assets;
 
-    // Check for a missing end frame before uploading the start frame.
     const uploadEndFrame = endImageFilePath && needsUpload(endImageFilePath);
     const uploadedImageFilePath = await fileClient.uploadFile(imageFilePath);
     const uploadedEndImageFilePath =

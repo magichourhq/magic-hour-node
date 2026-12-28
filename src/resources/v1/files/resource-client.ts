@@ -67,9 +67,10 @@ function isAlreadyUploaded(str: string): boolean {
 }
 
 export function needsUpload(file: string): boolean {
-  if (isAlreadyUploaded(file) || isUrl(file)) return false;
+  if (isAlreadyUploaded(file) || isUrl(file)) {
+    return false;
+  }
   if (!fs.existsSync(file)) {
-    // A malformed URL can reach this branch. Keep its query and fragment private.
     throw new Error(`File not found: ${file.split(/[?#]/, 1)[0]}`);
   }
   return true;
