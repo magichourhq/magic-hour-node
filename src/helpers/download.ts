@@ -50,19 +50,18 @@ export async function downloadFiles(
         );
       }
 
-      const buffer = await response.arrayBuffer();
-
       // Extract filename from URL or generate one
       const urlPath = new URL(download.url).pathname;
       const filename = path.basename(urlPath) || `download_${Date.now()}`;
       const { name, ext } = path.parse(filename);
       let filePath = path.join(baseDir, filename);
       let suffix = 1;
+      let fd: number;
       while (true) {
         try {
           // Exclusive creation preserves earlier outputs and user files, even
           // when concurrent downloads choose the same destination name.
-          fs.writeFileSync(filePath, Buffer.from(buffer), { flag: "wx" });
+          fd = fs.openSync(filePath, "wx");
           break;
         } catch (error) {
           if (
@@ -71,10 +70,26 @@ export async function downloadFiles(
             !("code" in error) ||
             error.code !== "EEXIST"
           ) {
+            await response.body?.cancel();
             throw error;
           }
           filePath = path.join(baseDir, `${name}_${suffix++}${ext}`);
         }
+      }
+      try {
+        try {
+          // Node can iterate a response body, but the DOM types don't say so
+          const body = (response.body ??
+            []) as unknown as AsyncIterable<Uint8Array>;
+          for await (const chunk of body) {
+            fs.writeFileSync(fd, chunk);
+          }
+        } finally {
+          fs.closeSync(fd);
+        }
+      } catch (error) {
+        fs.rmSync(filePath, { force: true });
+        throw error;
       }
       getLogger().debug(`Downloaded output to ${filePath}`);
       downloadedPaths.push(filePath);
