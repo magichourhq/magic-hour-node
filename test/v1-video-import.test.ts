@@ -12,13 +12,19 @@ describe("tests client.v1.videoImport.create", () => {
       const [rawResponse, response] = await Promise.all([
         client.v1.videoImport
           .create({
-            assets: { imageFilePath: "string", videoFilePath: "string" },
+            assets: {
+              imageFilePath: "api-assets/id/1234.png",
+              videoFilePath: "api-assets/id/1234.mp4",
+            },
             endSeconds: 5.0,
             name: "My Video Import video",
           })
           .asResponse(),
         client.v1.videoImport.create({
-          assets: { imageFilePath: "string", videoFilePath: "string" },
+          assets: {
+            imageFilePath: "api-assets/id/1234.png",
+            videoFilePath: "api-assets/id/1234.mp4",
+          },
           endSeconds: 5.0,
           name: "My Video Import video",
         }),

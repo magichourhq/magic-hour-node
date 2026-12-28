@@ -21,7 +21,7 @@ export type CreateRequest = {
    */
   assets: V1ImageToVideoCreateBodyAssets;
   /**
-   * Whether to include audio in the video. Defaults to `false` if not specified.
+   * Set to `true` to generate sound. For current model names, audio defaults to `false` even if `style.prompt` includes dialogue.
    *
    * Audio support varies by model:
    * * **`gemini-omni-1.2`**: Toggle-able: no additional credits for audio
