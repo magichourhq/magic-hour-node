@@ -194,7 +194,7 @@ export class FilesClient extends CoreResourceClient {
     // If the input is a URL or already-uploaded path, return it as-is
     if (typeof file === "string") {
       if (isUrl(file)) {
-        logger.debug(`Skipping upload for ${file} since it is a valid URL`);
+        logger.debug("Skipping upload for a valid URL");
         return file;
       } else if (isAlreadyUploaded(file)) {
         logger.debug(
