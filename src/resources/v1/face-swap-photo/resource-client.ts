@@ -111,8 +111,19 @@ export class FaceSwapPhotoClient extends CoreResourceClient {
     } = opts;
 
     const fileClient = new FilesClient(this._client, this._opts);
-    const { sourceFilePath, targetFilePath, faceMappings, ...restAssets } =
-      request.assets;
+    const {
+      sourceFilePath,
+      targetFilePath,
+      faceMappings: inputMappings,
+      ...restAssets
+    } = request.assets;
+
+    const faceMappings = inputMappings?.map(({ newFace, originalFace }) => {
+      if (/^\s*https?:/i.test(newFace) && !isUrl(newFace)) {
+        throw new Error("Invalid HTTP(S) URL for a face mapping");
+      }
+      return { newFace, originalFace };
+    });
 
     // Upload main files
     if (sourceFilePath) {
