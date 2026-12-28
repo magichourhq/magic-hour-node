@@ -26,6 +26,14 @@ export function isUrl(str: string): boolean {
     const url = new URL(str);
     return url.protocol === "http:" || url.protocol === "https:";
   } catch {
+    // URL strips tabs and line breaks, and ignores leading spaces and controls.
+    // Keep signed queries on malformed URLs out of file logs and errors.
+    let start = 0;
+    while (str.charCodeAt(start) <= 32) start++;
+    const value = str.slice(start).replace(/[\t\n\r]/g, "");
+    if (/^\s*https?:/i.test(value)) {
+      throw new Error("Invalid HTTP or HTTPS file URL.");
+    }
     return false;
   }
 }

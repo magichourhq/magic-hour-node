@@ -118,12 +118,11 @@ export class FaceSwapPhotoClient extends CoreResourceClient {
       ...restAssets
     } = request.assets;
 
-    const faceMappings = inputMappings?.map(({ newFace, originalFace }) => {
-      if (/^\s*https?:/i.test(newFace) && !isUrl(newFace)) {
-        throw new Error("Invalid HTTP(S) URL for a face mapping");
-      }
-      return { newFace, originalFace };
-    });
+    const faceMappings = inputMappings?.map(({ newFace, originalFace }) => ({
+      newFace,
+      originalFace,
+      needsUpload: newFace && !isAlreadyUploaded(newFace) && !isUrl(newFace),
+    }));
 
     // Upload main files
     if (sourceFilePath) {
@@ -152,8 +151,8 @@ export class FaceSwapPhotoClient extends CoreResourceClient {
     );
 
     // Upload faceMappings newFace files if they exist
-    let updatedFaceMappings = faceMappings;
-    if (faceMappings && faceMappings.length > 0) {
+    let updatedFaceMappings: typeof inputMappings;
+    if (faceMappings) {
       getLogger().debug(
         `Uploading ${faceMappings.length} newFace files for face mappings`,
       );
@@ -161,8 +160,7 @@ export class FaceSwapPhotoClient extends CoreResourceClient {
       const uploadPromises = faceMappings.map(async (mapping, index) => {
         const { newFace, originalFace } = mapping;
 
-        // Check if newFace needs to be uploaded (not already uploaded and not a URL)
-        if (newFace && !isAlreadyUploaded(newFace) && !isUrl(newFace)) {
+        if (mapping.needsUpload) {
           getLogger().debug(
             `Uploading newFace file ${newFace} for face mapping ${index}`,
           );
