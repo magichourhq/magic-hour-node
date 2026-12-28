@@ -27,10 +27,13 @@ async function* readFileChunks(filePath: string, size: number) {
   try {
     let position = 0;
     while (position < size) {
-      const { bytesRead, buffer } = await handle.read(
-        Buffer.allocUnsafe(Math.min(UPLOAD_CHUNK_SIZE, size - position)),
+      const buffer = Buffer.allocUnsafe(
+        Math.min(UPLOAD_CHUNK_SIZE, size - position),
+      );
+      const { bytesRead } = await handle.read(
+        buffer,
         0,
-        null,
+        buffer.length,
         position,
       );
       if (bytesRead === 0) {
