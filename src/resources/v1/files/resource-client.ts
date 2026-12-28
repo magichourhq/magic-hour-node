@@ -196,6 +196,8 @@ export class FilesClient extends CoreResourceClient {
       if (isUrl(file)) {
         logger.debug("Skipping upload for a valid URL");
         return file;
+      } else if (/^\s*https?:/i.test(file)) {
+        throw new Error("Invalid HTTP or HTTPS file URL.");
       } else if (isAlreadyUploaded(file)) {
         logger.debug(
           `Skipping upload for ${file} since it is a valid already-uploaded path`,
