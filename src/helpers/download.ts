@@ -39,11 +39,14 @@ export async function downloadFiles(
 
   getLogger().debug(`Downloading outputs to ${baseDir}`);
 
-  for (const download of downloads) {
-    getLogger().debug(`Downloading output from ${download.url}`);
+  for (const [index, download] of downloads.entries()) {
+    const output = `output ${index + 1}`;
+    getLogger().debug(`Downloading ${output}`);
+    let failedStatus: number | undefined;
     try {
       const response = await fetch(download.url);
       if (!response.ok) {
+        failedStatus = response.status;
         await response.body?.cancel();
         throw new Error(
           `Failed to download from ${download.url}: ${response.statusText}`,
@@ -84,9 +87,8 @@ export async function downloadFiles(
         url: download.url,
         message: error instanceof Error ? error.message : String(error),
       });
-      getLogger().error(
-        `Error downloading file from ${download.url}: ${error}`,
-      );
+      const status = failedStatus ? ` (HTTP ${failedStatus})` : "";
+      getLogger().error(`Failed to download ${output}${status}.`);
     }
   }
 

@@ -144,9 +144,11 @@ export class FaceDetectionClient extends CoreResourceClient {
       downloadErrors = error.downloadErrors;
     }
 
-    getLogger().info(
-      `Downloaded outputs for face detection ${apiResponse.id} to ${downloadedPaths}`,
-    );
+    if (downloadedPaths.length > 0) {
+      getLogger().info(
+        `Downloaded outputs for face detection ${apiResponse.id} to ${downloadedPaths}`,
+      );
+    }
 
     return {
       ...apiResponse,
