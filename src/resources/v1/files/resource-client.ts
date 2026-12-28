@@ -21,7 +21,7 @@ export type FileInput =
 /**
  * Check if the given string is a valid HTTP/HTTPS URL.
  */
-function isUrl(str: string): boolean {
+export function isUrl(str: string): boolean {
   try {
     const url = new URL(str);
     return url.protocol === "http:" || url.protocol === "https:";
@@ -33,7 +33,7 @@ function isUrl(str: string): boolean {
 /**
  * Check if the given string is an already-uploaded path (api-assets/ or saved-items/).
  */
-function isAlreadyUploaded(str: string): boolean {
+export function isAlreadyUploaded(str: string): boolean {
   return str.startsWith("api-assets/") || str.startsWith("saved-items/");
 }
 

@@ -12,7 +12,11 @@ import {
 } from "magic-hour/helpers/generate-type";
 import { getLogger } from "magic-hour/logger";
 import * as requests from "magic-hour/resources/v1/face-swap/request-types";
-import { FilesClient } from "magic-hour/resources/v1/files";
+import {
+  FilesClient,
+  isAlreadyUploaded,
+  isUrl,
+} from "magic-hour/resources/v1/files/resource-client";
 import { VideoProjectsClient } from "magic-hour/resources/v1/video-projects";
 import { Schemas$V1FaceSwapCreateBody } from "magic-hour/types/v1-face-swap-create-body";
 import { Schemas$V1FaceSwapCreateResponse } from "magic-hour/types/v1-face-swap-create-response";
@@ -157,11 +161,7 @@ export class FaceSwapClient extends CoreResourceClient {
         const { newFace, originalFace } = mapping;
 
         // Check if newFace needs to be uploaded (not already uploaded and not a URL)
-        if (
-          newFace &&
-          !newFace.startsWith("api-assets/") &&
-          !newFace.startsWith("http")
-        ) {
+        if (newFace && !isAlreadyUploaded(newFace) && !isUrl(newFace)) {
           getLogger().debug(
             `Uploading newFace file ${newFace} for face mapping ${index}`,
           );
