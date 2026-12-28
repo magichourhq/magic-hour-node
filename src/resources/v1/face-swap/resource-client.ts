@@ -14,8 +14,7 @@ import { getLogger } from "magic-hour/logger";
 import * as requests from "magic-hour/resources/v1/face-swap/request-types";
 import {
   FilesClient,
-  isAlreadyUploaded,
-  isUrl,
+  needsUpload,
 } from "magic-hour/resources/v1/files/resource-client";
 import { VideoProjectsClient } from "magic-hour/resources/v1/video-projects";
 import { Schemas$V1FaceSwapCreateBody } from "magic-hour/types/v1-face-swap-create-body";
@@ -125,7 +124,7 @@ export class FaceSwapClient extends CoreResourceClient {
     const faceMappings = inputMappings?.map(({ newFace, originalFace }) => ({
       newFace,
       originalFace,
-      needsUpload: newFace && !isAlreadyUploaded(newFace) && !isUrl(newFace),
+      needsUpload: newFace && needsUpload(newFace),
     }));
 
     // Upload main files
