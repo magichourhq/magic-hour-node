@@ -12,6 +12,8 @@ export class ApiError extends Error {
       }`,
     );
     this.request = request;
+    // Requests can include the API key. Keep direct access without logging them by default.
+    Object.defineProperty(this, "request", { enumerable: false });
     this.response = response;
   }
 }
