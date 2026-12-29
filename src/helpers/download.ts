@@ -76,6 +76,7 @@ export async function downloadFiles(
           filePath = path.join(baseDir, `${name}_${suffix++}${ext}`);
         }
       }
+      let hasBytes = false;
       try {
         try {
           // Node can iterate a response body, but the DOM types don't say so
@@ -83,6 +84,7 @@ export async function downloadFiles(
             []) as unknown as AsyncIterable<Uint8Array>;
           for await (const chunk of body) {
             fs.writeFileSync(fd, chunk);
+            hasBytes ||= chunk.byteLength > 0;
           }
         } finally {
           fs.closeSync(fd);
@@ -90,6 +92,15 @@ export async function downloadFiles(
       } catch (error) {
         fs.rmSync(filePath, { force: true });
         throw error;
+      }
+      if (!hasBytes) {
+        fs.rmSync(filePath, { force: true });
+        downloadErrors.push({
+          stage: "file",
+          url: download.url,
+          message: "Download response was empty",
+        });
+        continue;
       }
       getLogger().debug(`Downloaded output to ${filePath}`);
       downloadedPaths.push(filePath);
