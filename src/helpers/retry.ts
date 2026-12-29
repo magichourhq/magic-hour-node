@@ -1,4 +1,4 @@
-import { ApiError } from "magic-hour/core";
+import { ApiError, RUNTIME } from "magic-hour/core";
 import { sleep } from "magic-hour/helpers/sleep";
 import { getLogger } from "magic-hour/logger";
 
@@ -9,10 +9,15 @@ const isTemporary = (error: unknown): boolean => {
   if (error instanceof ApiError) {
     return [429, 500, 502, 503, 504].includes(error.response.status);
   }
-  // Dropped connection or timeout: node-fetch, aborted request, built-in fetch
+  if (!(error instanceof Error)) {
+    return false;
+  }
   return (
-    error instanceof Error &&
-    ["FetchError", "AbortError", "TypeError"].includes(error.name)
+    (error.name === "FetchError" &&
+      "type" in error &&
+      error.type === "system") ||
+    error.name === "AbortError" ||
+    (RUNTIME.type !== "node" && error.name === "TypeError")
   );
 };
 
@@ -33,11 +38,14 @@ export async function retryRead<T>(
     } catch (error) {
       const delay = RETRY_DELAYS_MS[attempt];
       const remaining = deadline - Date.now();
-      if (delay === undefined || remaining <= 0 || !isTemporary(error)) {
+      if (delay === undefined || delay >= remaining || !isTemporary(error)) {
         throw error;
       }
-      getLogger().warn(`Request failed (${error}), trying again`);
-      await sleep(Math.min(delay, remaining));
+      getLogger().warn("Request failed, trying again");
+      await sleep(delay);
+      if (Date.now() >= deadline) {
+        throw error;
+      }
     }
   }
 }
