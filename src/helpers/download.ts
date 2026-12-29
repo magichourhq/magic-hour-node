@@ -94,12 +94,14 @@ export async function downloadFiles(
         throw error;
       }
       if (!hasBytes) {
-        fs.rmSync(filePath, { force: true });
-        downloadErrors.push({
-          stage: "file",
-          url: download.url,
-          message: "Download response was empty",
-        });
+        let message = "Download response was empty";
+        try {
+          fs.rmSync(filePath, { force: true });
+        } catch (error) {
+          const reason = error instanceof Error ? error.message : String(error);
+          message += ` and the empty file could not be removed: ${reason}`;
+        }
+        downloadErrors.push({ stage: "file", url: download.url, message });
         continue;
       }
       getLogger().debug(`Downloaded output to ${filePath}`);
