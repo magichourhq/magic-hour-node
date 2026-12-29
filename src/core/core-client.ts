@@ -188,15 +188,16 @@ export class CoreClient {
   }
 
   private async sendRequest({
+    controller,
     url,
     reqInit,
     timeout,
   }: {
+    controller: AbortController;
     url: string;
     reqInit: RequestInit;
     timeout?: number | undefined;
   }): Promise<ApiResponse> {
-    const controller = new AbortController();
     let timeoutId;
     if (typeof timeout !== "undefined") {
       timeoutId = setTimeout(() => controller.abort(), timeout);
@@ -222,7 +223,8 @@ export class CoreClient {
     const timeout = cfg.opts?.timeout ?? this.timeout;
     const sendRequestData = { url, reqInit, timeout };
 
-    let response = await this.sendRequest(sendRequestData);
+    let controller = new AbortController();
+    let response = await this.sendRequest({ ...sendRequestData, controller });
     if (cfg.opts?.retries || this.retries) {
       const retry = new RetryConfig({
         override: cfg.opts?.retries,
@@ -231,8 +233,12 @@ export class CoreClient {
       let attempt = 1;
       let delay = retry.initialDelay;
       while (retry.shouldRetry({ attempt, statusCode: response.status })) {
+        if (RUNTIME.type === "node" && cfg.method === "get") {
+          controller.abort();
+        }
         await sleep(delay);
-        response = await this.sendRequest(sendRequestData);
+        controller = new AbortController();
+        response = await this.sendRequest({ ...sendRequestData, controller });
         delay = retry.calcNextDelay({ currDelay: delay });
         attempt++;
       }
