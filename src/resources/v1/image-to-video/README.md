@@ -32,7 +32,10 @@ import { Client } from "magic-hour";
 const client = new Client({ token: process.env["API_TOKEN"]!! });
 const res = await client.v1.imageToVideo.generate(
   {
-    assets: { imageFilePath: "/path/to/1234.png" },
+    assets: {
+      imageFilePath: "/path/to/1234.png",
+      endImageFilePath: "/path/to/5678.png", // optional, for models that support an end frame
+    },
     audio: true,
     endSeconds: 5.0,
     model: "ltx-2.5",

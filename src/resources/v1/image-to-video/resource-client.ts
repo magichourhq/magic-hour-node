@@ -28,6 +28,14 @@ type GenerateRequest = GenerateRequestType<
      * Note: if the path begins with `api-assets`, it will be assumed to already be uploaded to Magic Hour's storage, and will not be uploaded again.
      */
     imageFilePath: string;
+    /**
+     * The path of the image to use as the last frame. This value is either
+     * - a direct URL to the image file
+     * - a path to a local file
+     *
+     * Note: if the path begins with `api-assets`, it will be assumed to already be uploaded to Magic Hour's storage, and will not be uploaded again.
+     */
+    endImageFilePath?: string | undefined;
   }
 >;
 
@@ -72,19 +80,34 @@ export class ImageToVideoClient extends CoreResourceClient {
     } = opts;
 
     const fileClient = new FilesClient(this._client, this._opts);
-    const { imageFilePath, ...restAssets } = request.assets;
+    const { imageFilePath, endImageFilePath, ...restAssets } = request.assets;
 
     getLogger().debug(
       `Uploading file ${imageFilePath} to Magic Hour's storage`,
     );
+    if (endImageFilePath) {
+      getLogger().debug(
+        `Uploading file ${endImageFilePath} to Magic Hour's storage`,
+      );
+    }
 
-    const [uploadedImageFilePath] = await Promise.all([
-      fileClient.uploadFile(imageFilePath),
-    ]);
+    const [uploadedImageFilePath, uploadedEndImageFilePath] = await Promise.all(
+      [
+        fileClient.uploadFile(imageFilePath),
+        endImageFilePath
+          ? fileClient.uploadFile(endImageFilePath)
+          : Promise.resolve(endImageFilePath),
+      ],
+    );
 
     getLogger().info(
       `Uploaded file ${imageFilePath} to Magic Hour's storage as ${uploadedImageFilePath}`,
     );
+    if (endImageFilePath) {
+      getLogger().info(
+        `Uploaded file ${endImageFilePath} to Magic Hour's storage as ${uploadedEndImageFilePath}`,
+      );
+    }
 
     const createResponse = await this.create(
       {
@@ -92,6 +115,7 @@ export class ImageToVideoClient extends CoreResourceClient {
         assets: {
           ...restAssets,
           imageFilePath: uploadedImageFilePath,
+          endImageFilePath: uploadedEndImageFilePath,
         },
       },
       createOpts,
