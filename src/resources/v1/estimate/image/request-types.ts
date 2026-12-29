@@ -33,7 +33,7 @@ export type ListRequest = {
    */
   mode?: string | undefined;
   /**
-   * The `model` of the create request. Used by `ai-image-generator`, `ai-image-editor`. Omit it or pass `default` to price the model the create request uses for your plan.
+   * The `model` of the create request. Used by `ai-image-generator`, `ai-image-editor`. Omit it or pass `default` for your plan's default model. For `ai-image-editor`, that can overestimate the charge, so name a model.
    */
   model?: string | undefined;
   /**

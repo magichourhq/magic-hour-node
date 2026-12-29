@@ -10,6 +10,14 @@ export type V1EstimateVideoListResponse = {
    * Credits a create request with these fields charges.
    */
   estimatedCredits: number;
+  /**
+   * Model used for `estimated_credits`. Only returned for `image-to-video` and `text-to-video`.
+   */
+  model?: string | undefined;
+  /**
+   * Resolution used for `estimated_credits`. Only returned for `image-to-video` and `text-to-video`.
+   */
+  resolution?: string | undefined;
 };
 
 /**
@@ -19,6 +27,8 @@ export type V1EstimateVideoListResponse = {
  */
 export type External$V1EstimateVideoListResponse = {
   estimated_credits: number;
+  model?: string | undefined;
+  resolution?: string | undefined;
 };
 
 /**
@@ -31,10 +41,14 @@ const SchemaIn$V1EstimateVideoListResponse: z.ZodType<
 > = z
   .object({
     estimated_credits: z.number().int(),
+    model: z.string().optional(),
+    resolution: z.string().optional(),
   })
   .transform((obj) => {
     return zodTransform(obj, {
       estimated_credits: "estimatedCredits",
+      model: "model",
+      resolution: "resolution",
     });
   });
 
@@ -49,10 +63,14 @@ const SchemaOut$V1EstimateVideoListResponse: z.ZodType<
 > = z
   .object({
     estimatedCredits: z.number().int(),
+    model: z.string().optional(),
+    resolution: z.string().optional(),
   })
   .transform((obj) => {
     return zodTransform(obj, {
       estimatedCredits: "estimated_credits",
+      model: "model",
+      resolution: "resolution",
     });
   });
 
