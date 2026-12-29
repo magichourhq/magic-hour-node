@@ -71,6 +71,10 @@ export class CoreClient {
     this.retries = props.retries;
   }
 
+  hasRetryStrategy(opts?: RequestOptions): boolean {
+    return Boolean(opts?.retries || this.retries);
+  }
+
   private async applyAuths(cfg: RequestConfig): Promise<RequestConfig> {
     for (const name of cfg.auth ?? []) {
       const provider = this.auths[name];
@@ -213,10 +217,6 @@ export class CoreClient {
       clearTimeout(timeoutId);
     }
     return response;
-  }
-
-  hasRetryStrategy(opts?: RequestOptions): boolean {
-    return Boolean(opts?.retries || this.retries);
   }
 
   private async request(cfg: RequestConfig): Promise<ApiResponse> {
