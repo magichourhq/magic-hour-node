@@ -1,3 +1,5 @@
+import * as fs from "fs";
+
 import { types } from "magic-hour";
 import {
   ApiPromise,
@@ -80,23 +82,42 @@ export class VideoToVideoClient extends CoreResourceClient {
     } = opts;
 
     const fileClient = new FilesClient(this._client, this._opts);
-    const { videoFilePath, ...restAssets } = request.assets;
+    const { videoFilePath, initialImagePath, ...restAssets } = request.assets;
+
+    // An image output path such as "<project id>/output.png" is also valid here
+    const uploadInitialImage =
+      initialImagePath !== undefined && fs.existsSync(initialImagePath);
 
     if (videoFilePath) {
       getLogger().debug(
         `Uploading file ${videoFilePath} to Magic Hour's storage`,
       );
     }
+    if (uploadInitialImage) {
+      getLogger().debug(
+        `Uploading file ${initialImagePath} to Magic Hour's storage`,
+      );
+    }
 
-    const [uploadedVideoFilePath] = await Promise.all([
-      videoFilePath
-        ? fileClient.uploadFile(videoFilePath)
-        : Promise.resolve(videoFilePath),
-    ]);
+    const [uploadedVideoFilePath, uploadedInitialImagePath] = await Promise.all(
+      [
+        videoFilePath
+          ? fileClient.uploadFile(videoFilePath)
+          : Promise.resolve(videoFilePath),
+        uploadInitialImage
+          ? fileClient.uploadFile(initialImagePath)
+          : Promise.resolve(initialImagePath),
+      ],
+    );
 
     if (videoFilePath) {
       getLogger().info(
         `Uploaded file ${videoFilePath} to Magic Hour's storage as ${uploadedVideoFilePath}`,
+      );
+    }
+    if (uploadInitialImage) {
+      getLogger().info(
+        `Uploaded file ${initialImagePath} to Magic Hour's storage as ${uploadedInitialImagePath}`,
       );
     }
 
@@ -106,6 +127,7 @@ export class VideoToVideoClient extends CoreResourceClient {
         assets: {
           ...restAssets,
           videoFilePath: videoFilePath ? uploadedVideoFilePath : videoFilePath,
+          initialImagePath: uploadedInitialImagePath,
         },
       },
       createOpts,

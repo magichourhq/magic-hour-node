@@ -41,3 +41,8 @@ jobs:
       #------------------------------
       - name: run jest
         run: npm test
+      #------------------------------
+      #  -----  check generate() uploads -----
+      #------------------------------
+      - name: check generate() uploads every file input
+        run: npx ts-node codemod/check-generate-uploads.ts

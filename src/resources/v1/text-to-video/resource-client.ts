@@ -11,6 +11,7 @@ import {
   GenerateRequestType,
 } from "magic-hour/helpers/generate-type";
 import { getLogger } from "magic-hour/logger";
+import { FilesClient } from "magic-hour/resources/v1/files";
 import * as requests from "magic-hour/resources/v1/text-to-video/request-types";
 import { VideoProjectsClient } from "magic-hour/resources/v1/video-projects";
 import { Schemas$V1TextToVideoCreateBody } from "magic-hour/types/v1-text-to-video-create-body";
@@ -59,7 +60,23 @@ export class TextToVideoClient extends CoreResourceClient {
       ...createOpts
     } = opts;
 
-    const createResponse = await this.create(request, createOpts);
+    const fileClient = new FilesClient(this._client, this._opts);
+    const references =
+      request.references &&
+      (await Promise.all(
+        request.references.map(async (reference) => {
+          const filePath = await fileClient.uploadFile(reference.filePath);
+          getLogger().info(
+            `Uploaded file ${reference.filePath} to Magic Hour's storage as ${filePath}`,
+          );
+          return { ...reference, filePath };
+        }),
+      ));
+
+    const createResponse = await this.create(
+      { ...request, references },
+      createOpts,
+    );
 
     getLogger().info(`Created TextToVideoClient project ${createResponse.id}`);
 

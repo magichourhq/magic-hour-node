@@ -85,9 +85,22 @@ export class AiVideoEditorClient extends CoreResourceClient {
       `Uploaded file ${videoFilePath} to Magic Hour's storage as ${uploadedVideoFilePath}`,
     );
 
+    const references =
+      request.references &&
+      (await Promise.all(
+        request.references.map(async (reference) => {
+          const filePath = await fileClient.uploadFile(reference.filePath);
+          getLogger().info(
+            `Uploaded file ${reference.filePath} to Magic Hour's storage as ${filePath}`,
+          );
+          return { ...reference, filePath };
+        }),
+      ));
+
     const createResponse = await this.create(
       {
         ...request,
+        references,
         assets: {
           ...restAssets,
           videoFilePath: uploadedVideoFilePath,
