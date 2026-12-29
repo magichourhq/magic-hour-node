@@ -64,13 +64,17 @@ export class ImageProjectsClient extends CoreResourceClient {
     // Values that are not greater than 0 mean no deadline
     const deadline = maxWait > 0 ? Date.now() + maxWait * 1000 : Infinity;
 
-    let apiResponse = await this.get({ id: request.id }, requestOpts);
-
     if (!waitForCompletion) {
+      const apiResponse = await this.get({ id: request.id }, requestOpts);
       return {
         ...apiResponse,
       };
     }
+
+    let apiResponse = await retryRead(
+      () => this.get({ id: request.id }, requestOpts),
+      deadline,
+    );
 
     const pollInterval = parseFloat(
       process.env["MAGIC_HOUR_POLL_INTERVAL"] || "0.5",
