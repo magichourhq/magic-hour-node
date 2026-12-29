@@ -215,6 +215,10 @@ export class CoreClient {
     return response;
   }
 
+  hasRetryStrategy(opts?: RequestOptions): boolean {
+    return Boolean(opts?.retries || this.retries);
+  }
+
   private async request(cfg: RequestConfig): Promise<ApiResponse> {
     cfg = await this.applyAuths(cfg);
     const reqInit = this.buildRequestInit(cfg);
@@ -223,7 +227,7 @@ export class CoreClient {
     const sendRequestData = { url, reqInit, timeout };
 
     let response = await this.sendRequest(sendRequestData);
-    if (cfg.opts?.retries || this.retries) {
+    if (this.hasRetryStrategy(cfg.opts)) {
       const retry = new RetryConfig({
         override: cfg.opts?.retries,
         base: this.retries,

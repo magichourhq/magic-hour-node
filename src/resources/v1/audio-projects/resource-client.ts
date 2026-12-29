@@ -66,7 +66,7 @@ export class AudioProjectsClient extends CoreResourceClient {
 
     const getStatus = () => this.get({ id: request.id }, requestOpts);
     const readStatus =
-      waitForCompletion && !requestOpts.retries
+      waitForCompletion && !this._client.hasRetryStrategy(requestOpts)
         ? () => retryRead(getStatus, deadline)
         : getStatus;
     let apiResponse = await readStatus();
