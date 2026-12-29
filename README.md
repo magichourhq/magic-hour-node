@@ -12,6 +12,8 @@ If you have any questions, please reach out to us via [discord](https://discord.
 
 ## Install
 
+Use Node.js 22, 24, or 26 for these examples. The SDK uses Node's built-in `fetch` to save generated files.
+
 ```
 npm install magic-hour
 ```
