@@ -29,7 +29,11 @@ type GenerateRequest = GenerateRequestType<
      */
     imageFilePath: string;
     /**
-     * The final image can be a local file path, a direct URL, or a stored asset path.
+     * The path of the image to use as the last frame. This value is either
+     * - a direct URL to the image file
+     * - a path to a local file
+     *
+     * Note: if the path begins with `api-assets`, it will be assumed to already be uploaded to Magic Hour's storage, and will not be uploaded again.
      */
     endImageFilePath?: string | undefined;
   }
@@ -90,7 +94,9 @@ export class ImageToVideoClient extends CoreResourceClient {
     const [uploadedImageFilePath, uploadedEndImageFilePath] = await Promise.all(
       [
         fileClient.uploadFile(imageFilePath),
-        endImageFilePath ? fileClient.uploadFile(endImageFilePath) : undefined,
+        endImageFilePath
+          ? fileClient.uploadFile(endImageFilePath)
+          : Promise.resolve(endImageFilePath),
       ],
     );
 
