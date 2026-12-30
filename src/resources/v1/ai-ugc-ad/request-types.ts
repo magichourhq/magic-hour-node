@@ -21,11 +21,11 @@ export type CreateRequest = {
    */
   endSeconds: number;
   /**
-   * Defaults to kling-3.0 on paid plans and ltx-2.5 on free plans.
+   * Defaults to kling-3.0 with a paid plan, a qualifying credit pack purchase or a successful Auto Reload. Otherwise, the default is ltx-2.5.
    */
   model?: ("kling-3.0" | "ltx-2.5" | "veo3.1") | undefined;
   /**
-   * Defaults to 720p on paid plans and 480p on free plans. Unsupported model/resolution combinations and resolutions unavailable for your plan are rejected.
+   * Defaults to 720p with a paid plan, a qualifying credit pack purchase or a successful Auto Reload. Otherwise, the default is 480p. The API rejects resolutions unavailable for your model or account.
    */
   resolution?: ("1080p" | "480p" | "720p") | undefined;
   /**
