@@ -84,9 +84,14 @@ function getFileTypeAndExtension(fileName: string): {
     "png",
     "jpg",
     "jpeg",
+    "jpe",
+    "jfif",
+    "heic",
+    "heif",
     "webp",
     "avif",
     "jp2",
+    "tif",
     "tiff",
     "bmp",
   ];
@@ -103,7 +108,7 @@ function getFileTypeAndExtension(fileName: string): {
       `Unsupported file extension: ${ext}. ` +
         "Supported types: video (mp4, m4v, mov, webm), " +
         "audio (mp3, mpeg, wav, aac, aiff, flac), " +
-        "image (png, jpg, jpeg, webp, avif, jp2, tiff, bmp)",
+        "image (png, jpg, jpeg, jpe, jfif, heic, heif, webp, avif, jp2, tif, tiff, bmp)",
     );
   }
 
