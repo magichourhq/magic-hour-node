@@ -1,5 +1,5 @@
 import type * as z from "zod";
-import type { ApiResponse } from "./core-client";
+import type { ApiResponse, JsonBodyTimeout } from "./core-client";
 import { BinaryResponse } from "./binary-response";
 import { JSON_PATTERN, TEXT_PATTERN } from "./content-type";
 
@@ -10,16 +10,23 @@ export interface ApiPromiseProps {
   responseSchema?: z.Schema | undefined;
 }
 
+type InternalApiPromiseProps = ApiPromiseProps & {
+  jsonBodyTimeout?: JsonBodyTimeout;
+};
+
 export type EventSourceResponse<T> = AsyncIterableIterator<T>;
 
 export class ApiPromise<T>
   extends Promise<T>
   implements AsyncIterator<T>, AsyncIterable<T>
 {
-  constructor(private responseProps: ApiPromiseProps) {
+  private responseProps: InternalApiPromiseProps;
+
+  constructor(responseProps: ApiPromiseProps) {
     super((resolve) => {
       resolve(null as any);
     });
+    this.responseProps = responseProps;
   }
 
   /**
@@ -53,8 +60,13 @@ export class ApiPromise<T>
     const contentType = response.headers.get("content-type") ?? "";
     switch (this.getResponseType(contentType)) {
       case "json": {
-        const rawJson = await response.json();
-        return responseSchema ? responseSchema.parse(rawJson) : rawJson;
+        const timeoutId = this.responseProps.jsonBodyTimeout?.start?.();
+        try {
+          const rawJson = await response.json();
+          return responseSchema ? responseSchema.parse(rawJson) : rawJson;
+        } finally {
+          clearTimeout(timeoutId);
+        }
       }
       case "text":
         return (await response.text()) as unknown as T;

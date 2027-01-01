@@ -24,6 +24,10 @@ export interface CoreClientProps {
 }
 
 export type ApiResponse = Response | NodeResponse;
+
+export type JsonBodyTimeout = {
+  start?: () => ReturnType<typeof setTimeout>;
+};
 export type HttpMethod = "get" | "post" | "put" | "patch" | "delete";
 
 export type RequestConfig = {
@@ -191,14 +195,25 @@ export class CoreClient {
     url,
     reqInit,
     timeout,
+    jsonBodyTimeout,
   }: {
     url: string;
     reqInit: RequestInit;
     timeout?: number | undefined;
+    jsonBodyTimeout?: JsonBodyTimeout | undefined;
   }): Promise<ApiResponse> {
     const controller = new AbortController();
     let timeoutId;
     if (typeof timeout !== "undefined") {
+      if (jsonBodyTimeout) {
+        const deadline = performance.now() + timeout;
+        // Only the SDK's buffered JSON reader starts this timer.
+        jsonBodyTimeout.start = () =>
+          setTimeout(
+            () => controller.abort(),
+            Math.max(0, deadline - performance.now()),
+          );
+      }
       timeoutId = setTimeout(() => controller.abort(), timeout);
     }
     reqInit.signal = controller.signal;
@@ -207,20 +222,32 @@ export class CoreClient {
       RUNTIME.type === "node" || typeof fetch !== "function"
         ? nodeFetch
         : fetch;
-    const response = await fetcherFn(url, reqInit as any);
-
-    if (timeoutId) {
+    try {
+      return await fetcherFn(url, reqInit as any);
+    } finally {
       clearTimeout(timeoutId);
     }
-    return response;
   }
 
-  private async request(cfg: RequestConfig): Promise<ApiResponse> {
+  private async request(
+    cfg: RequestConfig,
+    jsonBodyTimeout: JsonBodyTimeout,
+  ): Promise<ApiResponse> {
     cfg = await this.applyAuths(cfg);
     const reqInit = this.buildRequestInit(cfg);
     const url = this.buildUrlFromCfg(cfg);
     const timeout = cfg.opts?.timeout ?? this.timeout;
-    const sendRequestData = { url, reqInit, timeout };
+    const timeoutJsonBody =
+      RUNTIME.type === "node" &&
+      cfg.method === "get" &&
+      !cfg.responseRaw &&
+      !cfg.responseStream;
+    const sendRequestData = {
+      url,
+      reqInit,
+      timeout,
+      jsonBodyTimeout: timeoutJsonBody ? jsonBodyTimeout : undefined,
+    };
 
     let response = await this.sendRequest(sendRequestData);
     if (cfg.opts?.retries || this.retries) {
@@ -246,12 +273,15 @@ export class CoreClient {
   }
 
   makeRequest<R>(cfg: RequestConfig): ApiPromise<R> {
-    return new ApiPromise({
-      responsePromise: this.request(cfg),
+    const jsonBodyTimeout: JsonBodyTimeout = {};
+    const responseProps = {
+      responsePromise: this.request(cfg, jsonBodyTimeout),
       responseRaw: cfg.responseRaw ?? false,
       responseStream: cfg.responseStream ?? false,
       responseSchema: cfg.responseSchema,
-    });
+      jsonBodyTimeout,
+    };
+    return new ApiPromise<R>(responseProps);
   }
 }
 
