@@ -101,11 +101,14 @@ export class ImageProjectsClient extends CoreResourceClient {
     }
 
     if (apiResponse.status !== "complete") {
-      const message = `Image project ${request.id} has status ${apiResponse.status}: [${apiResponse.error?.code}] ${apiResponse.error?.message}`;
+      const message = `Image project ${request.id} has status ${apiResponse.status}`;
       if (apiResponse.status === "error") {
-        getLogger().error(message);
+        const { error } = apiResponse;
+        getLogger().error(
+          error ? `${message}: [${error.code}] ${error.message}` : message,
+        );
       } else {
-        getLogger().info(message);
+        getLogger().info(`${message}. Stopping polling.`);
       }
       return {
         ...apiResponse,
@@ -142,9 +145,11 @@ export class ImageProjectsClient extends CoreResourceClient {
       downloadErrors = error.downloadErrors;
     }
 
-    getLogger().info(
-      `Downloaded outputs for image project ${request.id} to ${downloadedPaths}`,
-    );
+    if (downloadedPaths.length > 0) {
+      getLogger().info(
+        `Downloaded outputs for image project ${request.id} to ${downloadedPaths}`,
+      );
+    }
 
     return {
       ...apiResponse,

@@ -101,13 +101,14 @@ export class AudioProjectsClient extends CoreResourceClient {
     }
 
     if (apiResponse.status !== "complete") {
+      const message = `Audio project ${request.id} has status ${apiResponse.status}`;
       if (apiResponse.status === "error") {
-        const message = `Audio project ${request.id} has status ${apiResponse.status}: [${apiResponse.error?.code}] ${apiResponse.error?.message}`;
-        getLogger().error(message);
-      } else {
-        getLogger().info(
-          `Audio project ${request.id} has status ${apiResponse.status}. Stopping polling.`,
+        const { error } = apiResponse;
+        getLogger().error(
+          error ? `${message}: [${error.code}] ${error.message}` : message,
         );
+      } else {
+        getLogger().info(`${message}. Stopping polling.`);
       }
       return {
         ...apiResponse,
@@ -144,9 +145,11 @@ export class AudioProjectsClient extends CoreResourceClient {
       downloadErrors = error.downloadErrors;
     }
 
-    getLogger().info(
-      `Downloaded outputs for audio project ${request.id} to ${downloadedPaths}`,
-    );
+    if (downloadedPaths.length > 0) {
+      getLogger().info(
+        `Downloaded outputs for audio project ${request.id} to ${downloadedPaths}`,
+      );
+    }
 
     return {
       ...apiResponse,
