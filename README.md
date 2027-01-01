@@ -18,7 +18,7 @@ npm install magic-hour
 
 ## Usage
 
-[Generate an API key](https://magichour.ai/developer), then save this as `quickstart.mjs`:
+[Generate an API key](https://magichour.ai/developer?tab=api-keys&example=v1.text_to_video.create), then save this as `quickstart.mjs`:
 
 ```ts
 import { Client } from "magic-hour";
