@@ -13,7 +13,10 @@
  * - `flux-3-klein` - 640px, 1k, 2k
  * - `gpt-image-2` - 640px, 1k, 2k, 4k
  * - `gpt-image-2.5-flare` - 640px, 1k, 2k, 4k
+ * - `gpt-image-2.6-sunburst` - 1k
  * - `krea-2` - 640px, 1k
+ * - `mai-image-2.7` - 1k
+ * - `mai-image-2.7-flash` - 1k
  * - `nano-banana` - 640px, 1k
  * - `nano-banana-2` - 640px, 1k, 2k, 4k
  * - `nano-banana-2-lite` - 640px, 1k
