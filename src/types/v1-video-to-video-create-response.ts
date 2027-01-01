@@ -7,7 +7,7 @@ import { zodTransform } from "magic-hour/core";
  */
 export type V1VideoToVideoCreateResponse = {
   /**
-   * The amount of credits deducted from your account to generate the video. If the status is not 'complete', this value is an estimate and may be adjusted upon completion based on the actual FPS of the output video.
+   * The amount of credits deducted from your account to generate the video. For tools that charge an estimate at submission, the amount can change when processing completes.
    *
    * If video generation fails, credits will be refunded, and this field will be updated to include the refund.
    */

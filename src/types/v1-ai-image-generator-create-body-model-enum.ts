@@ -23,10 +23,22 @@
  *   - Supported resolutions: 640px, 1k, 2k, 4k
  *   - Available for tiers: creator, pro, business
  *   - Image count allowed: 1, 2, 3, 4
+ * - `gpt-image-2.6-sunburst` - from 100 credits/image
+ *   - Supported resolutions: 1k
+ *   - Available for tiers: creator, pro, business
+ *   - Image count allowed: 1, 2, 3, 4
  * - `krea-2` - from 10 credits/image
  *   - Supported resolutions: 640px, 1k
  *   - Available for tiers: free, creator, pro, business
  *   - Image count allowed: 1
+ * - `mai-image-2.7` - from 75 credits/image
+ *   - Supported resolutions: 1k
+ *   - Available for tiers: creator, pro, business
+ *   - Image count allowed: 1, 2, 3, 4
+ * - `mai-image-2.7-flash` - from 25 credits/image
+ *   - Supported resolutions: 1k
+ *   - Available for tiers: creator, pro, business
+ *   - Image count allowed: 1, 2, 3, 4
  * - `nano-banana` - from 50 credits/image
  *   - Supported resolutions: 640px, 1k
  *   - Available for tiers: creator, pro, business
@@ -87,7 +99,10 @@ export type V1AiImageGeneratorCreateBodyModelEnum =
   | "flux-schnell"
   | "gpt-image-2"
   | "gpt-image-2.5-flare"
+  | "gpt-image-2.6-sunburst"
   | "krea-2"
+  | "mai-image-2.7"
+  | "mai-image-2.7-flash"
   | "nano-banana"
   | "nano-banana-2"
   | "nano-banana-2-lite"
