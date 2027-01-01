@@ -20,14 +20,16 @@ Turn an uploaded video into a completed video project, so it can be downloaded a
 
 #### Example Snippet
 
+Set `API_TOKEN` to your Magic Hour API key. Save a poster as `poster.png` and a video at least five seconds long as `video.mp4` in your working directory. The example uploads both files and passes the returned paths to `create`.
+
 ```typescript
 import { Client } from "magic-hour";
 
 const client = new Client({ token: process.env["API_TOKEN"]!! });
 const res = await client.v1.videoImport.create({
   assets: {
-    imageFilePath: "api-assets/id/1234.png",
-    videoFilePath: "api-assets/id/1234.mp4",
+    imageFilePath: await client.v1.files.uploadFile("poster.png"),
+    videoFilePath: await client.v1.files.uploadFile("video.mp4"),
   },
   endSeconds: 5.0,
   name: "My Video Import video",

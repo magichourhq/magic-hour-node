@@ -2,6 +2,8 @@
 
 ## Module Functions
 
+Set `API_TOKEN` to your Magic Hour API key. Run one example at a time. For `generate`, replace the two local paths with your images. The `create` example uses a public portrait. You can also pass uploaded images or saved references from the same account.
+
 <!-- CUSTOM DOCS START -->
 
 ### AI Image Editor Generate Workflow <a name="generate"></a>
@@ -84,8 +86,7 @@ const res = await client.v1.aiImageEditor.create({
   aspectRatio: "1:1",
   assets: {
     imageFilePaths: [
-      "api-assets/id/1234.png",
-      "saved-items/id/item-id/collage-3c1b71cc-4a48-44f9-9230-a2870083ea12.jpg",
+      "https://d28dkohlqf5vwj.cloudfront.net/models/flux-2-klein/street-portrait.jpg",
     ],
   },
   imageCount: 1.0,
