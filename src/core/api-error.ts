@@ -13,6 +13,11 @@ export class ApiError extends Error {
     );
     this.request = request;
     this.response = response;
+    // Requests can contain API keys and responses can include private query strings.
+    Object.defineProperties(this, {
+      request: { enumerable: false },
+      response: { enumerable: false },
+    });
   }
 }
 
