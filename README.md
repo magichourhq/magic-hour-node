@@ -12,6 +12,8 @@ If you have any questions, please reach out to us via [discord](https://discord.
 
 ## Install
 
+Use Node.js 22, 24, or 26 for these examples. The SDK uses Node's built-in `fetch` to save generated files.
+
 ```
 npm install magic-hour
 ```
@@ -45,10 +47,17 @@ console.log(`Status: ${response.status}`);
 console.log(`Downloaded files: ${response.downloadedPaths}`);
 ```
 
-Run it. The video is saved in the current directory:
+Run this in Bash. It uses your exported `API_TOKEN` or prompts for your key without displaying it. This creates a video, uses credits, and saves the video in the current directory.
 
-```sh
-API_TOKEN="your-api-key" node quickstart.mjs
+```bash
+(
+  if [ -z "${API_TOKEN:-}" ]; then
+    printf 'Magic Hour API key: ' >&2
+    IFS= read -rs API_TOKEN
+    printf '\n' >&2
+  fi
+  API_TOKEN="${API_TOKEN:?An API key is required}" node quickstart.mjs
+)
 ```
 
 ## Client Functions
@@ -75,13 +84,19 @@ The `generate()` function provides a complete end-to-end solution:
 - `downloadDirectory` (string, optional): Directory to save downloaded files (defaults to current directory)
 - `maxWaitSeconds` (number, optional): Maximum seconds to keep polling for completion. See [Bounding polling](#bounding-polling-with-maxwaitseconds)
 
+Run this as a separate `.mjs` file with `API_TOKEN` set. Put `source.png` and `target.png` in the working directory.
+
 ```ts
+import { Client } from "magic-hour";
+
+const client = new Client({ token: process.env.API_TOKEN });
+
 const response = await client.v1.faceSwapPhoto.generate(
   {
     assets: {
       faceSwapMode: "all-faces",
-      sourceFilePath: "/path/to/source/image.png",
-      targetFilePath: "/path/to/target/image.png",
+      sourceFilePath: "./source.png",
+      targetFilePath: "./target.png",
     },
     name: "Face Swap image",
   },
@@ -103,6 +118,10 @@ console.log(`Downloaded files: ${response.downloadedPaths}`);
 By default, polling continues until the project is `complete`, `error` or `canceled`. Pass `maxWaitSeconds` to any `generate()` or `checkResult()`, or set the `MAGIC_HOUR_MAX_WAIT_SECONDS` environment variable, to stop polling after that many seconds. The SDK then returns the latest response as is (for example `status: "rendering"`), without downloads. The project is not canceled and keeps running, so do not generate again: resume with `checkResult`. This bounds the polling loop only; per-request HTTP timeouts are separate. Values that are not greater than 0 are ignored.
 
 ```ts
+import { Client } from "magic-hour";
+
+const client = new Client({ token: process.env.API_TOKEN });
+
 const response = await client.v1.textToVideo.generate(
   {
     endSeconds: 5.0,
@@ -114,10 +133,15 @@ const response = await client.v1.textToVideo.generate(
   { maxWaitSeconds: 300 },
 );
 
-if (response.status === "queued" || response.status === "rendering") {
-  // Still running. Resume the same project instead of generating again.
-  const result = await client.v1.videoProjects.checkResult({ id: response.id });
-}
+// If the deadline elapsed, keep polling the same project.
+const result =
+  response.status === "queued" || response.status === "rendering"
+    ? await client.v1.videoProjects.checkResult({ id: response.id })
+    : response;
+
+console.log(`Project ID: ${result.id}`);
+console.log(`Status: ${result.status}`);
+console.log(`Downloaded files: ${result.downloadedPaths ?? []}`);
 ```
 
 ### Recovering a local download failure
@@ -130,12 +154,23 @@ or file failure. A partial download therefore does not mean the generation faile
 Fix the local directory or network issue, then retry the existing project without
 creating or paying for another generation:
 
+Set `IMAGE_PROJECT_ID` to the ID of your existing image project and keep `API_TOKEN` set.
+
 ```ts
+import { Client } from "magic-hour";
+
+const client = new Client({ token: process.env.API_TOKEN });
+const id = process.env.IMAGE_PROJECT_ID;
+if (!id) throw new Error("Set IMAGE_PROJECT_ID to an existing image project ID");
+
 const recovered = await client.v1.imageProjects.checkResult(
-  { id: response.id },
+  { id },
   { downloadDirectory: "./outputs" },
 );
-console.log(recovered.downloadedPaths, recovered.downloadErrors);
+console.log(`Project ID: ${recovered.id}`);
+console.log(`Status: ${recovered.status}`);
+console.log(`Downloaded files: ${recovered.downloadedPaths ?? []}`);
+if (recovered.downloadErrors?.length) console.error(recovered.downloadErrors);
 ```
 
 Use `videoProjects` or `audioProjects` for those project types. The remote URLs
@@ -151,14 +186,15 @@ The `create()` function provides granular control:
 - Returns immediately with a project ID and amount of credits used
 - Requires manual status checking and file downloading
 
+This example uses the same two local files, `source.png` and `target.png`. It prints the download URLs without saving the outputs.
+
 ```ts
-// upload the files to Magic Hour's storage or you can use direct URLs
-const sourceFilePath = await client.v1.files.uploadFile(
-  "/path/to/source/image.png",
-);
-const targetFilePath = await client.v1.files.uploadFile(
-  "/path/to/target/image.png",
-);
+import { Client } from "magic-hour";
+
+const client = new Client({ token: process.env.API_TOKEN });
+
+const sourceFilePath = await client.v1.files.uploadFile("./source.png");
+const targetFilePath = await client.v1.files.uploadFile("./target.png");
 
 // Create function - only starts the process
 const createResponse = await client.v1.faceSwapPhoto.create({
@@ -174,16 +210,14 @@ const createResponse = await client.v1.faceSwapPhoto.create({
 const projectId = createResponse.id;
 console.log(`Started project: ${projectId}`);
 
-// You must handle the rest:
-// 1. Poll for completion using the image/video projects API
-const result = await client.v1.imageProjects.checkResult({ id: projectId }, {
-  waitForCompletion: true,
-  downloadOutputs: false,
-});
+const result = await client.v1.imageProjects.checkResult(
+  { id: projectId },
+  { waitForCompletion: true, downloadOutputs: false },
+);
 
-// 2. Download files using the download URLs
-const downloadUrls = result.downloads;
-// Download the files using your preferred method
+for (const file of result.downloads ?? []) {
+  console.log(`Download URL: ${file.url}`);
+}
 ```
 
 ### Choosing Between Which Function to Use
@@ -207,27 +241,20 @@ The Magic Hour SDK includes the `ApiError` class, which includes the request and
 
 ### Basic Error Handling
 
-```ts
-try {
-  await client.v1.imageToVideo.generate({
-    assets: {
-      imageFilePath: "/Users/dhu/Desktop/test-files/suit.jpg",
-    },
-    endSeconds: 0,
-  });
-} catch (error) {
-  if (error instanceof ApiError) {
-    console.error(`API Error: ${error.message}`); // API Error: 400 was returned from post /v1/image-to-video: end_seconds must be at least 5
+This example intentionally uses an invalid token to show a `401 Unauthorized` response. It requests account details without uploading a file or starting a project.
 
-    try {
-      const errorData = await error.response.json();
-      console.error(`Error Message: ${errorData.message}`); // Error Message: end_seconds must be at least 5
-    } catch (parseError) {
-      console.error("Could not parse error response");
-    }
-  } else {
-    console.error("Unexpected error:", error);
-  }
+```ts
+import { ApiError, Client } from "magic-hour";
+
+const client = new Client({ token: "invalid-example-token" });
+
+try {
+  await client.v1.account.list();
+} catch (error) {
+  if (!(error instanceof ApiError)) throw error;
+
+  console.error(error.message);
+  console.error(await error.response.text());
 }
 ```
 
@@ -235,20 +262,36 @@ try {
 
 Project create endpoints accept an `Idempotency-Key` header, so you can safely retry a request without creating or paying for a second project. Repeating a key within 24 hours returns the original project. Keys are shared across your account, so use a new key, such as a UUID, for each project.
 
+Set `IDEMPOTENCY_KEY` to a unique value for this project. Keep the same value if you need to retry this request. Choose one of the two examples below.
+
 ```ts
-await client.v1.aiImageGenerator.create(
+import { Client } from "magic-hour";
+
+const client = new Client({ token: process.env.API_TOKEN });
+const key = process.env.IDEMPOTENCY_KEY;
+if (!key) throw new Error("Set IDEMPOTENCY_KEY for this project");
+
+const project = await client.v1.aiImageGenerator.create(
   { imageCount: 1, style: { prompt: "Cool image" } },
-  { additionalHeaders: { "Idempotency-Key": "5f3c1b9e-8a41-4a0e-9d3e-2f6a1c7b9e10" } },
+  { additionalHeaders: { "Idempotency-Key": key } },
 );
+console.log(`Project ID: ${project.id}`);
 ```
 
 With `generate()`:
 
 ```ts
-await client.v1.aiImageGenerator.generate(
+import { Client } from "magic-hour";
+
+const client = new Client({ token: process.env.API_TOKEN });
+const key = process.env.IDEMPOTENCY_KEY;
+if (!key) throw new Error("Set IDEMPOTENCY_KEY for this project");
+
+const project = await client.v1.aiImageGenerator.generate(
   { imageCount: 1, style: { prompt: "Cool image" } },
-  { additionalHeaders: { "Idempotency-Key": "5f3c1b9e-8a41-4a0e-9d3e-2f6a1c7b9e10" } },
+  { additionalHeaders: { "Idempotency-Key": key } },
 );
+console.log(`Project ID: ${project.id}`);
 ```
 
 ## Webhooks
@@ -261,7 +304,9 @@ The webhook secret is read from the `MAGIC_HOUR_WEBHOOK_SECRET` environment vari
 
 It throws `webhooks.WebhookVerificationError` if the signature or timestamp check fails. It also throws if there is no webhook secret, or if the body is not a `video.*`, `image.*` or `audio.*` event known to this SDK version.
 
-The signature covers the raw request body, so read the body as text or a `Buffer` instead of parsed JSON:
+The signature covers the raw request body. Read it as text or a `Buffer` before parsing JSON.
+
+Install `express` alongside `magic-hour`. For TypeScript, also install `@types/express`. Save the example as `webhook_server.mjs` and run `node webhook_server.mjs` with `MAGIC_HOUR_WEBHOOK_SECRET` set. The local endpoint logs only the completed project's ID to keep signed download links out of your logs.
 
 ```ts
 import express from "express";
@@ -278,10 +323,12 @@ app.post("/webhook", express.text({ type: "application/json" }), (req, res) => {
   }
 
   if (event.type === "video.completed") {
-    console.log(event.payload.id, event.payload.downloads);
+    console.log(event.payload.id);
   }
   res.sendStatus(200);
 });
+
+app.listen(8000, "127.0.0.1");
 ```
 
 ## Logging
