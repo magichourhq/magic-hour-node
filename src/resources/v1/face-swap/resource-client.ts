@@ -12,7 +12,10 @@ import {
 } from "magic-hour/helpers/generate-type";
 import { getLogger } from "magic-hour/logger";
 import * as requests from "magic-hour/resources/v1/face-swap/request-types";
-import { FilesClient } from "magic-hour/resources/v1/files";
+import {
+  FilesClient,
+  needsUpload,
+} from "magic-hour/resources/v1/files/resource-client";
 import { VideoProjectsClient } from "magic-hour/resources/v1/video-projects";
 import { Schemas$V1FaceSwapCreateBody } from "magic-hour/types/v1-face-swap-create-body";
 import { Schemas$V1FaceSwapCreateResponse } from "magic-hour/types/v1-face-swap-create-response";
@@ -111,8 +114,18 @@ export class FaceSwapClient extends CoreResourceClient {
     } = opts;
 
     const fileClient = new FilesClient(this._client, this._opts);
-    const { imageFilePath, videoFilePath, faceMappings, ...restAssets } =
-      request.assets;
+    const {
+      imageFilePath,
+      videoFilePath,
+      faceMappings: inputMappings,
+      ...restAssets
+    } = request.assets;
+
+    const faceMappings = inputMappings?.map(({ newFace, originalFace }) => ({
+      newFace,
+      originalFace,
+      needsUpload: newFace && needsUpload(newFace),
+    }));
 
     // Upload main files
     if (imageFilePath) {
@@ -147,8 +160,8 @@ export class FaceSwapClient extends CoreResourceClient {
     }
 
     // Upload faceMappings newFace files if they exist
-    let updatedFaceMappings = faceMappings;
-    if (faceMappings && faceMappings.length > 0) {
+    let updatedFaceMappings: typeof inputMappings;
+    if (faceMappings) {
       getLogger().debug(
         `Uploading ${faceMappings.length} newFace files for face mappings`,
       );
@@ -156,12 +169,7 @@ export class FaceSwapClient extends CoreResourceClient {
       const uploadPromises = faceMappings.map(async (mapping, index) => {
         const { newFace, originalFace } = mapping;
 
-        // Check if newFace needs to be uploaded (not already uploaded and not a URL)
-        if (
-          newFace &&
-          !newFace.startsWith("api-assets/") &&
-          !newFace.startsWith("http")
-        ) {
+        if (mapping.needsUpload) {
           getLogger().debug(
             `Uploading newFace file ${newFace} for face mapping ${index}`,
           );

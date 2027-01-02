@@ -66,6 +66,15 @@ function isAlreadyUploaded(str: string): boolean {
   return str.startsWith("api-assets/") || str.startsWith("saved-items/");
 }
 
+export function needsUpload(file: string): boolean {
+  if (isAlreadyUploaded(file) || isUrl(file)) return false;
+  if (!fs.existsSync(file)) {
+    // A malformed URL can reach this branch. Keep its query and fragment private.
+    throw new Error(`File not found: ${file.split(/[?#]/, 1)[0]}`);
+  }
+  return true;
+}
+
 /**
  * Determine file type and extension from file path or name.
  */
@@ -125,10 +134,6 @@ function processFileInput(file: FileInput): {
   extension: string;
 } {
   if (typeof file === "string") {
-    // File path
-    if (!fs.existsSync(file)) {
-      throw new Error(`File not found: ${file}`);
-    }
     const { fileType, extension } = getFileTypeAndExtension(file);
     return { filePath: file, fileType, extension };
   } else if (Buffer.isBuffer(file)) {
@@ -225,21 +230,9 @@ export class FilesClient extends CoreResourceClient {
   async uploadFile(file: FileInput): Promise<string> {
     const logger = getLogger();
 
-    // If the input is a URL or already-uploaded path, return it as-is
-    if (typeof file === "string") {
-      if (isUrl(file)) {
-        logger.debug(`Skipping upload for ${file} since it is a valid URL`);
-        return file;
-      } else if (isAlreadyUploaded(file)) {
-        logger.debug(
-          `Skipping upload for ${file} since it is a valid already-uploaded path`,
-        );
-        return file;
-      } else {
-        logger.debug(
-          `Processing file input for upload ${file} as a local file`,
-        );
-      }
+    if (typeof file === "string" && !needsUpload(file)) {
+      logger.debug("Skipping upload for a URL or stored path");
+      return file;
     }
 
     const { filePath, fileData, fileType, extension } = processFileInput(file);
