@@ -27,10 +27,12 @@ const isTemporary = (error: unknown): boolean => {
  *
  * @param read - The read to run
  * @param deadline - Epoch milliseconds after which the error is thrown instead
+ * @param retryHttpErrors - Whether this helper owns HTTP status retries
  */
 export async function retryRead<T>(
   read: () => PromiseLike<T>,
   deadline = Infinity,
+  retryHttpErrors = true,
 ): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     try {
@@ -38,14 +40,20 @@ export async function retryRead<T>(
     } catch (error) {
       const delay = RETRY_DELAYS_MS[attempt];
       const remaining = deadline - Date.now();
-      if (delay === undefined || delay >= remaining || !isTemporary(error)) {
+      if (
+        delay === undefined ||
+        remaining <= 0 ||
+        (!retryHttpErrors && error instanceof ApiError) ||
+        !isTemporary(error)
+      ) {
         throw error;
       }
-      getLogger().warn("Request failed, trying again");
-      await sleep(delay);
-      if (Date.now() >= deadline) {
-        throw error;
-      }
+      const reason =
+        error instanceof ApiError
+          ? error.response.status
+          : Object.getPrototypeOf(error)?.constructor?.name;
+      getLogger().warn(`Request failed (${reason}), trying again`);
+      await sleep(Math.min(delay, remaining));
     }
   }
 }

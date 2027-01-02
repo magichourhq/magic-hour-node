@@ -70,8 +70,13 @@ export class VideoProjectsClient extends CoreResourceClient {
 
     const getStatus = () => this.get({ id: request.id }, requestOpts);
     const readStatus =
-      waitForCompletion && !this._client.hasRetryStrategy(requestOpts)
-        ? () => retryRead(getStatus, deadline)
+      waitForCompletion
+        ? () =>
+            retryRead(
+              getStatus,
+              deadline,
+              !this._client.hasRetryStrategy(requestOpts),
+            )
         : getStatus;
     let apiResponse = await readStatus();
 
