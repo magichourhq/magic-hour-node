@@ -51,6 +51,7 @@ export class FaceDetectionClient extends CoreResourceClient {
       waitForCompletion = true,
       downloadOutputs = true,
       downloadDirectory = undefined,
+      maxWaitSeconds,
       ...requestOpts
     } = opts;
 
@@ -73,6 +74,11 @@ export class FaceDetectionClient extends CoreResourceClient {
       requestOpts,
     );
 
+    const maxWait =
+      maxWaitSeconds ??
+      parseFloat(process.env["MAGIC_HOUR_MAX_WAIT_SECONDS"] || "");
+    const deadline = maxWait > 0 ? Date.now() + maxWait * 1000 : Infinity;
+
     let apiResponse = await this.get({ id: createResponse.id }, requestOpts);
 
     if (!waitForCompletion) {
@@ -90,13 +96,24 @@ export class FaceDetectionClient extends CoreResourceClient {
     );
 
     while (!["complete", "error", "canceled"].includes(apiResponse.status)) {
-      await sleep(pollInterval * 1000); // Convert seconds to milliseconds
-      apiResponse = await retryRead(() =>
-        this.get({ id: createResponse.id }, requestOpts),
-      );
+      const remaining = deadline - Date.now();
+      if (remaining <= 0) {
+        getLogger().info(
+          `Face detection ${createResponse.id} is still ${apiResponse.status} after ${maxWait} seconds. Stopping polling.`,
+        );
+        return { ...apiResponse };
+      }
+
       getLogger().info(
         `Face detection ${createResponse.id} status: ${apiResponse.status}, waiting for ${pollInterval} seconds and checking again`,
       );
+      await sleep(Math.min(pollInterval * 1000, remaining));
+      apiResponse = await retryRead(() => {
+        if (Date.now() >= deadline) {
+          return Promise.resolve(apiResponse);
+        }
+        return this.get({ id: createResponse.id }, requestOpts);
+      }, deadline);
     }
 
     if (apiResponse.status !== "complete") {
