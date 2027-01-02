@@ -71,6 +71,10 @@ export class CoreClient {
     this.retries = props.retries;
   }
 
+  hasRetryStrategy(opts?: RequestOptions): boolean {
+    return Boolean(opts?.retries || this.retries);
+  }
+
   private async applyAuths(cfg: RequestConfig): Promise<RequestConfig> {
     for (const name of cfg.auth ?? []) {
       const provider = this.auths[name];
@@ -223,7 +227,7 @@ export class CoreClient {
     const sendRequestData = { url, reqInit, timeout };
 
     let response = await this.sendRequest(sendRequestData);
-    if (cfg.opts?.retries || this.retries) {
+    if (this.hasRetryStrategy(cfg.opts)) {
       const retry = new RetryConfig({
         override: cfg.opts?.retries,
         base: this.retries,

@@ -64,7 +64,17 @@ export class ImageProjectsClient extends CoreResourceClient {
     // Values that are not greater than 0 mean no deadline
     const deadline = maxWait > 0 ? Date.now() + maxWait * 1000 : Infinity;
 
-    let apiResponse = await this.get({ id: request.id }, requestOpts);
+    const getStatus = () => this.get({ id: request.id }, requestOpts);
+    const readStatus =
+      waitForCompletion
+        ? () =>
+            retryRead(
+              getStatus,
+              deadline,
+              !this._client.hasRetryStrategy(requestOpts),
+            )
+        : getStatus;
+    let apiResponse = await readStatus();
 
     if (!waitForCompletion) {
       return {
@@ -94,10 +104,7 @@ export class ImageProjectsClient extends CoreResourceClient {
       getLogger().info(
         `Image project ${apiResponse.id} status: ${apiResponse.status}, waiting for ${pollInterval} seconds and checking again`,
       );
-      apiResponse = await retryRead(
-        () => this.get({ id: request.id }, requestOpts),
-        deadline,
-      );
+      apiResponse = await readStatus();
     }
 
     if (apiResponse.status !== "complete") {
